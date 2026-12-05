@@ -1,0 +1,42 @@
+{
+ "cbom": {
+  "bomFormat": "CycloneDX",
+  "components": null,
+  "metadata": {
+   "component": {
+    "name": "agent-passport",
+    "type": "application"
+   },
+   "tools": [
+    {
+     "name": "qryx",
+     "vendor": "qryx",
+     "version": "dev"
+    }
+   ]
+  },
+  "specVersion": "1.6",
+  "version": 1
+ },
+ "cnsa": {
+  "assets": null,
+  "root": "agent-passport",
+  "standard": "CNSA 2.0",
+  "summary": {
+   "compliant": 0,
+   "issues": 0,
+   "nonCompliant": 0,
+   "notAssessed": 0,
+   "total": 0
+  }
+ },
+ "qryx": {
+  "commit": "da43fae99295b87a4d82b59bc60eca3a3c79cf70",
+  "version": "qryx dev"
+ },
+ "repo": "agent-passport",
+ "source": {
+  "commit": "41e86383385c26f14c56e5c6e835d034d7487b2a",
+  "ref": "origin/main"
+ }
+}

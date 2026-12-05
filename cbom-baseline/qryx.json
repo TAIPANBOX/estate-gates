@@ -1,0 +1,422 @@
+{
+ "cbom": {
+  "bomFormat": "CycloneDX",
+  "components": [
+   {
+    "bom-ref": "crypto:ad4813fb1b8fefad",
+    "cryptoProperties": {
+     "assetType": "related-crypto-material",
+     "relatedCryptoMaterialProperties": {
+      "type": "private-key"
+     }
+    },
+    "evidence": {
+     "occurrences": [
+      {
+       "line": 89,
+       "location": "internal/scan/testpath.go"
+      }
+     ]
+    },
+    "name": "private-key",
+    "properties": [
+     {
+      "name": "qryx:detectors",
+      "value": "hardcoded"
+     },
+     {
+      "name": "qryx:risk",
+      "value": "hardcoded"
+     },
+     {
+      "name": "qryx:severity",
+      "value": "critical"
+     },
+     {
+      "name": "qryx:occurrences",
+      "value": "1"
+     },
+     {
+      "name": "qryx:reason",
+      "value": "private key material embedded in source/config"
+     }
+    ],
+    "type": "cryptographic-asset"
+   },
+   {
+    "bom-ref": "crypto:e9d4a42568392b85",
+    "cryptoProperties": {
+     "algorithmProperties": {
+      "primitive": "signature"
+     },
+     "assetType": "algorithm"
+    },
+    "evidence": {
+     "occurrences": [
+      {
+       "line": 55,
+       "location": "internal/attest/attest.go"
+      },
+      {
+       "line": 81,
+       "location": "internal/attest/attest.go"
+      },
+      {
+       "line": 107,
+       "location": "internal/attest/attest.go"
+      },
+      {
+       "line": 157,
+       "location": "internal/attest/attest.go"
+      },
+      {
+       "line": 162,
+       "location": "internal/attest/attest.go"
+      },
+      {
+       "line": 21,
+       "location": "internal/x509util/pubkey.go"
+      }
+     ]
+    },
+    "name": "ECDSA",
+    "properties": [
+     {
+      "name": "qryx:detectors",
+      "value": "goast"
+     },
+     {
+      "name": "qryx:risk",
+      "value": "quantum-vulnerable"
+     },
+     {
+      "name": "qryx:severity",
+      "value": "high"
+     },
+     {
+      "name": "qryx:occurrences",
+      "value": "6"
+     },
+     {
+      "name": "qryx:reason",
+      "value": "ECDSA is quantum-vulnerable (Shor); migrate to ML-DSA"
+     }
+    ],
+    "type": "cryptographic-asset"
+   },
+   {
+    "bom-ref": "crypto:f1236ab9cf02a11d",
+    "cryptoProperties": {
+     "algorithmProperties": {
+      "primitive": "signature"
+     },
+     "assetType": "algorithm"
+    },
+    "evidence": {
+     "occurrences": [
+      {
+       "line": 19,
+       "location": "internal/x509util/pubkey.go"
+      }
+     ]
+    },
+    "name": "RSA",
+    "properties": [
+     {
+      "name": "qryx:detectors",
+      "value": "goast"
+     },
+     {
+      "name": "qryx:risk",
+      "value": "quantum-vulnerable"
+     },
+     {
+      "name": "qryx:severity",
+      "value": "high"
+     },
+     {
+      "name": "qryx:occurrences",
+      "value": "1"
+     },
+     {
+      "name": "qryx:reason",
+      "value": "RSA is broken by a cryptographically relevant quantum computer (Shor); migrate to ML-KEM/ML-DSA"
+     }
+    ],
+    "type": "cryptographic-asset"
+   },
+   {
+    "bom-ref": "crypto:41187879e7f51cc7",
+    "cryptoProperties": {
+     "algorithmProperties": {
+      "primitive": "signature"
+     },
+     "assetType": "algorithm"
+    },
+    "evidence": {
+     "occurrences": [
+      {
+       "line": 54,
+       "location": "internal/attest/attest.go"
+      },
+      {
+       "line": 78,
+       "location": "internal/attest/attest.go"
+      },
+      {
+       "line": 104,
+       "location": "internal/attest/attest.go"
+      },
+      {
+       "line": 149,
+       "location": "internal/attest/attest.go"
+      },
+      {
+       "line": 153,
+       "location": "internal/attest/attest.go"
+      },
+      {
+       "line": 23,
+       "location": "internal/x509util/pubkey.go"
+      }
+     ]
+    },
+    "name": "Ed25519",
+    "properties": [
+     {
+      "name": "qryx:detectors",
+      "value": "goast"
+     },
+     {
+      "name": "qryx:risk",
+      "value": "quantum-vulnerable"
+     },
+     {
+      "name": "qryx:severity",
+      "value": "medium"
+     },
+     {
+      "name": "qryx:occurrences",
+      "value": "6"
+     },
+     {
+      "name": "qryx:reason",
+      "value": "Ed25519 is quantum-vulnerable (Shor); classically strong but plan PQC migration"
+     }
+    ],
+    "type": "cryptographic-asset"
+   },
+   {
+    "bom-ref": "crypto:c4db53d58b9ed834",
+    "cryptoProperties": {
+     "assetType": "protocol",
+     "protocolProperties": {
+      "type": "tls"
+     }
+    },
+    "evidence": {
+     "occurrences": [
+      {
+       "line": 36,
+       "location": "internal/probe/tls.go"
+      }
+     ]
+    },
+    "name": "TLS 1.0",
+    "properties": [
+     {
+      "name": "qryx:detectors",
+      "value": "tlsconfig"
+     },
+     {
+      "name": "qryx:risk",
+      "value": "misconfig"
+     },
+     {
+      "name": "qryx:severity",
+      "value": "medium"
+     },
+     {
+      "name": "qryx:occurrences",
+      "value": "1"
+     },
+     {
+      "name": "qryx:reason",
+      "value": "TLS 1.0 is deprecated"
+     }
+    ],
+    "type": "cryptographic-asset"
+   },
+   {
+    "bom-ref": "crypto:bce3982c294ce402",
+    "cryptoProperties": {
+     "algorithmProperties": {
+      "primitive": "hash"
+     },
+     "assetType": "algorithm"
+    },
+    "evidence": {
+     "occurrences": [
+      {
+       "line": 106,
+       "location": "internal/attest/attest.go"
+      },
+      {
+       "line": 161,
+       "location": "internal/attest/attest.go"
+      },
+      {
+       "line": 185,
+       "location": "internal/attest/attest.go"
+      },
+      {
+       "line": 201,
+       "location": "internal/report/cbom.go"
+      },
+      {
+       "line": 230,
+       "location": "internal/report/evidence.go"
+      }
+     ]
+    },
+    "name": "SHA-256",
+    "properties": [
+     {
+      "name": "qryx:detectors",
+      "value": "goast"
+     },
+     {
+      "name": "qryx:risk",
+      "value": "none"
+     },
+     {
+      "name": "qryx:severity",
+      "value": "none"
+     },
+     {
+      "name": "qryx:occurrences",
+      "value": "5"
+     }
+    ],
+    "type": "cryptographic-asset"
+   }
+  ],
+  "metadata": {
+   "component": {
+    "name": "qryx",
+    "type": "application"
+   },
+   "tools": [
+    {
+     "name": "qryx",
+     "vendor": "qryx",
+     "version": "dev"
+    }
+   ]
+  },
+  "specVersion": "1.6",
+  "version": 1
+ },
+ "cnsa": {
+  "assets": [
+   {
+    "action": "Private key material in source/config; rotate and remove.",
+    "algorithm": "private-key",
+    "deadline": "immediate",
+    "locations": [
+     "internal/scan/testpath.go:89"
+    ],
+    "occurrences": 1,
+    "status": "issue",
+    "type": "key"
+   },
+   {
+    "action": "TLS misconfiguration; enforce TLS 1.3 per CNSA 2.0.",
+    "algorithm": "TLS 1.0",
+    "deadline": "immediate",
+    "locations": [
+     "internal/probe/tls.go:36"
+    ],
+    "occurrences": 1,
+    "status": "issue",
+    "type": "protocol"
+   },
+   {
+    "action": "Migrate to ML-DSA (FIPS 204) for digital signatures per CNSA 2.0 \u00a73.2.",
+    "algorithm": "ECDSA",
+    "deadline": "2030",
+    "locations": [
+     "internal/attest/attest.go:55",
+     "internal/attest/attest.go:81",
+     "internal/attest/attest.go:107",
+     "internal/attest/attest.go:157",
+     "internal/attest/attest.go:162",
+     "internal/x509util/pubkey.go:21"
+    ],
+    "occurrences": 6,
+    "status": "non-compliant",
+    "type": "algorithm"
+   },
+   {
+    "action": "Ed25519 is quantum-vulnerable; migrate to CNSA 2.0 approved algorithms.",
+    "algorithm": "Ed25519",
+    "deadline": "2030",
+    "locations": [
+     "internal/attest/attest.go:54",
+     "internal/attest/attest.go:78",
+     "internal/attest/attest.go:104",
+     "internal/attest/attest.go:149",
+     "internal/attest/attest.go:153",
+     "internal/x509util/pubkey.go:23"
+    ],
+    "occurrences": 6,
+    "status": "non-compliant",
+    "type": "algorithm"
+   },
+   {
+    "action": "Migrate to ML-KEM (key encapsulation) or ML-DSA (signatures) per CNSA 2.0 \u00a73.1.",
+    "algorithm": "RSA",
+    "deadline": "2030",
+    "locations": [
+     "internal/x509util/pubkey.go:19"
+    ],
+    "occurrences": 1,
+    "status": "non-compliant",
+    "type": "algorithm"
+   },
+   {
+    "action": "Not assessed: qryx has no CNSA 2.0 rule for SHA-256. It is neither approved nor rejected here; grade it by hand before relying on the score.",
+    "algorithm": "SHA-256",
+    "deadline": "n/a",
+    "locations": [
+     "internal/attest/attest.go:106",
+     "internal/attest/attest.go:161",
+     "internal/attest/attest.go:185",
+     "internal/report/cbom.go:201",
+     "internal/report/evidence.go:230"
+    ],
+    "occurrences": 5,
+    "status": "not-assessed",
+    "type": "algorithm"
+   }
+  ],
+  "root": "qryx",
+  "standard": "CNSA 2.0",
+  "summary": {
+   "compliant": 0,
+   "issues": 2,
+   "nonCompliant": 3,
+   "notAssessed": 1,
+   "total": 6
+  }
+ },
+ "qryx": {
+  "commit": "da43fae99295b87a4d82b59bc60eca3a3c79cf70",
+  "version": "qryx dev"
+ },
+ "repo": "qryx",
+ "source": {
+  "commit": "da43fae99295b87a4d82b59bc60eca3a3c79cf70",
+  "ref": "origin/main"
+ }
+}

@@ -1,0 +1,429 @@
+{
+ "cbom": {
+  "bomFormat": "CycloneDX",
+  "components": [
+   {
+    "bom-ref": "crypto:e9d4a42568392b85",
+    "cryptoProperties": {
+     "algorithmProperties": {
+      "primitive": "signature"
+     },
+     "assetType": "algorithm"
+    },
+    "evidence": {
+     "occurrences": [
+      {
+       "line": 78,
+       "location": "internal/checkpoint/checkpoint.go"
+      },
+      {
+       "line": 81,
+       "location": "internal/checkpoint/checkpoint.go"
+      },
+      {
+       "line": 86,
+       "location": "internal/checkpoint/checkpoint.go"
+      },
+      {
+       "line": 89,
+       "location": "internal/checkpoint/checkpoint.go"
+      },
+      {
+       "line": 97,
+       "location": "internal/checkpoint/checkpoint.go"
+      },
+      {
+       "line": 196,
+       "location": "internal/checkpoint/checkpoint.go"
+      },
+      {
+       "line": 398,
+       "location": "internal/checkpoint/checkpoint.go"
+      },
+      {
+       "line": 420,
+       "location": "internal/checkpoint/checkpoint.go"
+      },
+      {
+       "line": 475,
+       "location": "internal/checkpoint/checkpoint.go"
+      },
+      {
+       "line": 487,
+       "location": "internal/checkpoint/checkpoint.go"
+      },
+      {
+       "line": 495,
+       "location": "internal/checkpoint/checkpoint.go"
+      },
+      {
+       "line": 34,
+       "location": "internal/checkpoint/checkpointtest/checkpointtest.go"
+      },
+      {
+       "line": 44,
+       "location": "internal/checkpoint/checkpointtest/checkpointtest.go"
+      },
+      {
+       "line": 54,
+       "location": "internal/checkpoint/checkpointtest/checkpointtest.go"
+      },
+      {
+       "line": 100,
+       "location": "internal/checkpoint/checkpointtest/checkpointtest.go"
+      },
+      {
+       "line": 72,
+       "location": "internal/keystatement/keystatement.go"
+      },
+      {
+       "line": 284,
+       "location": "internal/keystatement/keystatement.go"
+      },
+      {
+       "line": 290,
+       "location": "internal/keystatement/keystatement.go"
+      },
+      {
+       "line": 349,
+       "location": "internal/keystatement/keystatement.go"
+      },
+      {
+       "line": 395,
+       "location": "internal/keystatement/keystatement.go"
+      },
+      {
+       "line": 186,
+       "location": "internal/keystatement/resolver.go"
+      },
+      {
+       "line": 203,
+       "location": "internal/keystatement/resolver.go"
+      },
+      {
+       "line": 30,
+       "location": "internal/keystatement/statementtest/statementtest.go"
+      },
+      {
+       "line": 40,
+       "location": "internal/keystatement/statementtest/statementtest.go"
+      },
+      {
+       "line": 73,
+       "location": "internal/keystatement/statementtest/statementtest.go"
+      },
+      {
+       "line": 79,
+       "location": "internal/keystatement/statementtest/statementtest.go"
+      },
+      {
+       "line": 133,
+       "location": "internal/keystatement/statementtest/statementtest.go"
+      }
+     ]
+    },
+    "name": "ECDSA",
+    "properties": [
+     {
+      "name": "qryx:detectors",
+      "value": "goast"
+     },
+     {
+      "name": "qryx:risk",
+      "value": "quantum-vulnerable"
+     },
+     {
+      "name": "qryx:severity",
+      "value": "high"
+     },
+     {
+      "name": "qryx:occurrences",
+      "value": "27"
+     },
+     {
+      "name": "qryx:reason",
+      "value": "ECDSA is quantum-vulnerable (Shor); migrate to ML-DSA"
+     }
+    ],
+    "type": "cryptographic-asset"
+   },
+   {
+    "bom-ref": "crypto:7d93be4ae6f09f3c",
+    "cryptoProperties": {
+     "assetType": "protocol",
+     "protocolProperties": {
+      "type": "tls"
+     }
+    },
+    "evidence": {
+     "occurrences": [
+      {
+       "line": 317,
+       "location": "internal/deliver/deliver.go"
+      }
+     ]
+    },
+    "name": "TLS 1.2",
+    "properties": [
+     {
+      "name": "qryx:detectors",
+      "value": "tlsconfig"
+     },
+     {
+      "name": "qryx:risk",
+      "value": "misconfig"
+     },
+     {
+      "name": "qryx:severity",
+      "value": "low"
+     },
+     {
+      "name": "qryx:occurrences",
+      "value": "1"
+     },
+     {
+      "name": "qryx:reason",
+      "value": "a TLS 1.2 minimum allows a classical key exchange downgrade: the post-quantum hybrid groups exist only in TLS 1.3"
+     }
+    ],
+    "type": "cryptographic-asset"
+   },
+   {
+    "bom-ref": "crypto:bce3982c294ce402",
+    "cryptoProperties": {
+     "algorithmProperties": {
+      "primitive": "hash"
+     },
+     "assetType": "algorithm"
+    },
+    "evidence": {
+     "occurrences": [
+      {
+       "line": 417,
+       "location": "internal/checkpoint/checkpoint.go"
+      },
+      {
+       "line": 433,
+       "location": "internal/checkpoint/checkpoint.go"
+      },
+      {
+       "line": 458,
+       "location": "internal/checkpoint/checkpoint.go"
+      },
+      {
+       "line": 66,
+       "location": "internal/checkpoint/checkpointtest/checkpointtest.go"
+      },
+      {
+       "line": 99,
+       "location": "internal/checkpoint/checkpointtest/checkpointtest.go"
+      },
+      {
+       "line": 124,
+       "location": "internal/checkpoint/checkpointtest/checkpointtest.go"
+      },
+      {
+       "line": 141,
+       "location": "internal/checkpoint/checkpointtest/checkpointtest.go"
+      },
+      {
+       "line": 109,
+       "location": "internal/keystatement/keystatement.go"
+      },
+      {
+       "line": 181,
+       "location": "internal/keystatement/keystatement.go"
+      },
+      {
+       "line": 54,
+       "location": "internal/keystatement/statementtest/statementtest.go"
+      },
+      {
+       "line": 491,
+       "location": "internal/watch/watch.go"
+      }
+     ]
+    },
+    "name": "SHA-256",
+    "properties": [
+     {
+      "name": "qryx:detectors",
+      "value": "goast"
+     },
+     {
+      "name": "qryx:risk",
+      "value": "none"
+     },
+     {
+      "name": "qryx:severity",
+      "value": "none"
+     },
+     {
+      "name": "qryx:occurrences",
+      "value": "11"
+     }
+    ],
+    "type": "cryptographic-asset"
+   },
+   {
+    "bom-ref": "crypto:38598a4f4ca525ee",
+    "cryptoProperties": {
+     "algorithmProperties": {
+      "primitive": "hash"
+     },
+     "assetType": "algorithm"
+    },
+    "evidence": {
+     "occurrences": [
+      {
+       "line": 288,
+       "location": "internal/keystatement/keystatement.go"
+      },
+      {
+       "line": 132,
+       "location": "internal/keystatement/statementtest/statementtest.go"
+      }
+     ]
+    },
+    "name": "SHA-512",
+    "properties": [
+     {
+      "name": "qryx:detectors",
+      "value": "goast"
+     },
+     {
+      "name": "qryx:risk",
+      "value": "none"
+     },
+     {
+      "name": "qryx:severity",
+      "value": "none"
+     },
+     {
+      "name": "qryx:occurrences",
+      "value": "2"
+     }
+    ],
+    "type": "cryptographic-asset"
+   }
+  ],
+  "metadata": {
+   "component": {
+    "name": "heraldyx",
+    "type": "application"
+   },
+   "tools": [
+    {
+     "name": "qryx",
+     "vendor": "qryx",
+     "version": "dev"
+    }
+   ]
+  },
+  "specVersion": "1.6",
+  "version": 1
+ },
+ "cnsa": {
+  "assets": [
+   {
+    "action": "TLS misconfiguration; enforce TLS 1.3 per CNSA 2.0.",
+    "algorithm": "TLS 1.2",
+    "deadline": "immediate",
+    "locations": [
+     "internal/deliver/deliver.go:317"
+    ],
+    "occurrences": 1,
+    "status": "issue",
+    "type": "protocol"
+   },
+   {
+    "action": "Migrate to ML-DSA (FIPS 204) for digital signatures per CNSA 2.0 \u00a73.2.",
+    "algorithm": "ECDSA",
+    "deadline": "2030",
+    "locations": [
+     "internal/checkpoint/checkpoint.go:78",
+     "internal/checkpoint/checkpoint.go:81",
+     "internal/checkpoint/checkpoint.go:86",
+     "internal/checkpoint/checkpoint.go:89",
+     "internal/checkpoint/checkpoint.go:97",
+     "internal/checkpoint/checkpoint.go:196",
+     "internal/checkpoint/checkpoint.go:398",
+     "internal/checkpoint/checkpoint.go:420",
+     "internal/checkpoint/checkpoint.go:475",
+     "internal/checkpoint/checkpoint.go:487",
+     "internal/checkpoint/checkpoint.go:495",
+     "internal/checkpoint/checkpointtest/checkpointtest.go:34",
+     "internal/checkpoint/checkpointtest/checkpointtest.go:44",
+     "internal/checkpoint/checkpointtest/checkpointtest.go:54",
+     "internal/checkpoint/checkpointtest/checkpointtest.go:100",
+     "internal/keystatement/keystatement.go:72",
+     "internal/keystatement/keystatement.go:284",
+     "internal/keystatement/keystatement.go:290",
+     "internal/keystatement/keystatement.go:349",
+     "internal/keystatement/keystatement.go:395",
+     "internal/keystatement/resolver.go:186",
+     "internal/keystatement/resolver.go:203",
+     "internal/keystatement/statementtest/statementtest.go:30",
+     "internal/keystatement/statementtest/statementtest.go:40",
+     "internal/keystatement/statementtest/statementtest.go:73",
+     "internal/keystatement/statementtest/statementtest.go:79",
+     "internal/keystatement/statementtest/statementtest.go:133"
+    ],
+    "occurrences": 27,
+    "status": "non-compliant",
+    "type": "algorithm"
+   },
+   {
+    "action": "Not assessed: qryx has no CNSA 2.0 rule for SHA-256. It is neither approved nor rejected here; grade it by hand before relying on the score.",
+    "algorithm": "SHA-256",
+    "deadline": "n/a",
+    "locations": [
+     "internal/checkpoint/checkpoint.go:417",
+     "internal/checkpoint/checkpoint.go:433",
+     "internal/checkpoint/checkpoint.go:458",
+     "internal/checkpoint/checkpointtest/checkpointtest.go:66",
+     "internal/checkpoint/checkpointtest/checkpointtest.go:99",
+     "internal/checkpoint/checkpointtest/checkpointtest.go:124",
+     "internal/checkpoint/checkpointtest/checkpointtest.go:141",
+     "internal/keystatement/keystatement.go:109",
+     "internal/keystatement/keystatement.go:181",
+     "internal/keystatement/statementtest/statementtest.go:54",
+     "internal/watch/watch.go:491"
+    ],
+    "occurrences": 11,
+    "status": "not-assessed",
+    "type": "algorithm"
+   },
+   {
+    "action": "SHA-384/512 is the CNSA 2.0 approved hash function.",
+    "algorithm": "SHA-512",
+    "deadline": "n/a",
+    "locations": [
+     "internal/keystatement/keystatement.go:288",
+     "internal/keystatement/statementtest/statementtest.go:132"
+    ],
+    "occurrences": 2,
+    "status": "compliant",
+    "type": "algorithm"
+   }
+  ],
+  "root": "heraldyx",
+  "standard": "CNSA 2.0",
+  "summary": {
+   "compliant": 1,
+   "issues": 1,
+   "nonCompliant": 1,
+   "notAssessed": 1,
+   "total": 4
+  }
+ },
+ "qryx": {
+  "commit": "da43fae99295b87a4d82b59bc60eca3a3c79cf70",
+  "version": "qryx dev"
+ },
+ "repo": "heraldyx",
+ "source": {
+  "commit": "1bae73f0f540cc15314b9fa62dddcc4d04bad73a",
+  "ref": "origin/main"
+ }
+}

@@ -1,0 +1,816 @@
+{
+ "cbom": {
+  "bomFormat": "CycloneDX",
+  "components": [
+   {
+    "bom-ref": "crypto:24f7f44af7534d4c",
+    "cryptoProperties": {
+     "algorithmProperties": {
+      "primitive": "key-agree"
+     },
+     "assetType": "algorithm"
+    },
+    "evidence": {
+     "occurrences": [
+      {
+       "line": 99,
+       "location": "crates/trailryx-crypto-aws/src/hybrid.rs"
+      },
+      {
+       "line": 283,
+       "location": "crates/trailryx-federation-grpc/src/codec.rs"
+      },
+      {
+       "line": 102,
+       "location": "crates/trailryx-index/src/segment.rs"
+      },
+      {
+       "line": 393,
+       "location": "crates/trailryx-journal/src/wire.rs"
+      },
+      {
+       "line": 403,
+       "location": "crates/trailryx-record/src/record.rs"
+      },
+      {
+       "line": 341,
+       "location": "crates/trailryx-store/src/evidence.rs"
+      }
+     ]
+    },
+    "name": "ECDH",
+    "properties": [
+     {
+      "name": "qryx:detectors",
+      "value": "rust"
+     },
+     {
+      "name": "qryx:risk",
+      "value": "quantum-vulnerable"
+     },
+     {
+      "name": "qryx:severity",
+      "value": "high"
+     },
+     {
+      "name": "qryx:occurrences",
+      "value": "6"
+     },
+     {
+      "name": "qryx:reason",
+      "value": "ECDH is quantum-vulnerable (Shor); migrate to ML-KEM"
+     }
+    ],
+    "type": "cryptographic-asset"
+   },
+   {
+    "bom-ref": "crypto:e9d4a42568392b85",
+    "cryptoProperties": {
+     "algorithmProperties": {
+      "primitive": "signature"
+     },
+     "assetType": "algorithm"
+    },
+    "evidence": {
+     "occurrences": [
+      {
+       "line": 205,
+       "location": "crates/trailryx-ingest/src/jose.rs"
+      },
+      {
+       "line": 152,
+       "location": "crates/trailryx-node/src/signing.rs"
+      },
+      {
+       "line": 948,
+       "location": "crates/trailryx-verify/src/verify.rs"
+      }
+     ]
+    },
+    "name": "ECDSA",
+    "properties": [
+     {
+      "name": "qryx:detectors",
+      "value": "rust"
+     },
+     {
+      "name": "qryx:risk",
+      "value": "quantum-vulnerable"
+     },
+     {
+      "name": "qryx:severity",
+      "value": "high"
+     },
+     {
+      "name": "qryx:occurrences",
+      "value": "3"
+     },
+     {
+      "name": "qryx:reason",
+      "value": "ECDSA is quantum-vulnerable (Shor); migrate to ML-DSA"
+     }
+    ],
+    "type": "cryptographic-asset"
+   },
+   {
+    "bom-ref": "crypto:f1236ab9cf02a11d",
+    "cryptoProperties": {
+     "algorithmProperties": {
+      "primitive": "signature"
+     },
+     "assetType": "algorithm"
+    },
+    "evidence": {
+     "occurrences": [
+      {
+       "line": 63,
+       "location": "crates/trailryx-anchor/src/lib.rs"
+      },
+      {
+       "line": 35,
+       "location": "crates/trailryx-anchor/src/rsa.rs"
+      },
+      {
+       "line": 31,
+       "location": "crates/trailryx-anchor/src/tsp.rs"
+      }
+     ]
+    },
+    "name": "RSA",
+    "properties": [
+     {
+      "name": "qryx:detectors",
+      "value": "rust"
+     },
+     {
+      "name": "qryx:risk",
+      "value": "quantum-vulnerable"
+     },
+     {
+      "name": "qryx:severity",
+      "value": "high"
+     },
+     {
+      "name": "qryx:occurrences",
+      "value": "3"
+     },
+     {
+      "name": "qryx:reason",
+      "value": "RSA is broken by a cryptographically relevant quantum computer (Shor); migrate to ML-KEM/ML-DSA"
+     }
+    ],
+    "type": "cryptographic-asset"
+   },
+   {
+    "bom-ref": "crypto:6e76dcff8c3c83a9",
+    "cryptoProperties": {
+     "algorithmProperties": {
+      "primitive": "block-cipher"
+     },
+     "assetType": "algorithm"
+    },
+    "evidence": {
+     "occurrences": [
+      {
+       "line": 98,
+       "location": "crates/trailryx-crypto-aws/src/lib.rs"
+      }
+     ]
+    },
+    "name": "AES",
+    "properties": [
+     {
+      "name": "qryx:detectors",
+      "value": "rust"
+     },
+     {
+      "name": "qryx:risk",
+      "value": "none"
+     },
+     {
+      "name": "qryx:severity",
+      "value": "none"
+     },
+     {
+      "name": "qryx:occurrences",
+      "value": "1"
+     }
+    ],
+    "type": "cryptographic-asset"
+   },
+   {
+    "bom-ref": "crypto:60586f6cf18eac17",
+    "cryptoProperties": {
+     "algorithmProperties": {
+      "primitive": "mac"
+     },
+     "assetType": "algorithm"
+    },
+    "evidence": {
+     "occurrences": [
+      {
+       "line": 30,
+       "location": "crates/trailryx-azure/src/sharedkey.rs"
+      },
+      {
+       "line": 26,
+       "location": "crates/trailryx-crypto/src/hmac.rs"
+      },
+      {
+       "line": 27,
+       "location": "crates/trailryx-crypto/src/lib.rs"
+      },
+      {
+       "line": 33,
+       "location": "crates/trailryx-s3/src/sigv4.rs"
+      }
+     ]
+    },
+    "name": "HMAC",
+    "properties": [
+     {
+      "name": "qryx:detectors",
+      "value": "rust"
+     },
+     {
+      "name": "qryx:risk",
+      "value": "none"
+     },
+     {
+      "name": "qryx:severity",
+      "value": "none"
+     },
+     {
+      "name": "qryx:occurrences",
+      "value": "4"
+     }
+    ],
+    "type": "cryptographic-asset"
+   },
+   {
+    "bom-ref": "crypto:6ccea1dfa762b234",
+    "cryptoProperties": {
+     "algorithmProperties": {
+      "primitive": "signature"
+     },
+     "assetType": "algorithm"
+    },
+    "evidence": {
+     "occurrences": [
+      {
+       "line": 265,
+       "location": "crates/trailryx-federation-grpc/src/codec.rs"
+      },
+      {
+       "line": 97,
+       "location": "crates/trailryx-index/src/segment.rs"
+      },
+      {
+       "line": 390,
+       "location": "crates/trailryx-journal/src/wire.rs"
+      },
+      {
+       "line": 393,
+       "location": "crates/trailryx-record/src/record.rs"
+      },
+      {
+       "line": 191,
+       "location": "crates/trailryx-sign/src/lib.rs"
+      },
+      {
+       "line": 336,
+       "location": "crates/trailryx-store/src/evidence.rs"
+      }
+     ]
+    },
+    "name": "ML-DSA-65",
+    "properties": [
+     {
+      "name": "qryx:detectors",
+      "value": "rust"
+     },
+     {
+      "name": "qryx:risk",
+      "value": "none"
+     },
+     {
+      "name": "qryx:severity",
+      "value": "none"
+     },
+     {
+      "name": "qryx:occurrences",
+      "value": "6"
+     }
+    ],
+    "type": "cryptographic-asset"
+   },
+   {
+    "bom-ref": "crypto:8084a16cd7174579",
+    "cryptoProperties": {
+     "algorithmProperties": {
+      "primitive": "kem"
+     },
+     "assetType": "algorithm"
+    },
+    "evidence": {
+     "occurrences": [
+      {
+       "line": 102,
+       "location": "crates/trailryx-crypto-aws/src/hybrid.rs"
+      }
+     ]
+    },
+    "name": "ML-KEM-768",
+    "properties": [
+     {
+      "name": "qryx:detectors",
+      "value": "rust"
+     },
+     {
+      "name": "qryx:risk",
+      "value": "none"
+     },
+     {
+      "name": "qryx:severity",
+      "value": "none"
+     },
+     {
+      "name": "qryx:occurrences",
+      "value": "1"
+     }
+    ],
+    "type": "cryptographic-asset"
+   },
+   {
+    "bom-ref": "crypto:bce3982c294ce402",
+    "cryptoProperties": {
+     "algorithmProperties": {
+      "primitive": "hash"
+     },
+     "assetType": "algorithm"
+    },
+    "evidence": {
+     "occurrences": [
+      {
+       "line": 13,
+       "location": "crates/trailryx-anchor/src/oid.rs"
+      },
+      {
+       "line": 86,
+       "location": "crates/trailryx-anchor/src/rsa.rs"
+      },
+      {
+       "line": 28,
+       "location": "crates/trailryx-anchor/src/tsp.rs"
+      },
+      {
+       "line": 20,
+       "location": "crates/trailryx-crypto/src/hmac.rs"
+      },
+      {
+       "line": 28,
+       "location": "crates/trailryx-crypto/src/lib.rs"
+      },
+      {
+       "line": 44,
+       "location": "crates/trailryx-crypto/src/sha256.rs"
+      },
+      {
+       "line": 13,
+       "location": "crates/trailryx-node/src/keyryx.rs"
+      },
+      {
+       "line": 33,
+       "location": "crates/trailryx-s3/src/sigv4.rs"
+      }
+     ]
+    },
+    "name": "SHA-256",
+    "properties": [
+     {
+      "name": "qryx:detectors",
+      "value": "rust"
+     },
+     {
+      "name": "qryx:risk",
+      "value": "none"
+     },
+     {
+      "name": "qryx:severity",
+      "value": "none"
+     },
+     {
+      "name": "qryx:occurrences",
+      "value": "8"
+     }
+    ],
+    "type": "cryptographic-asset"
+   },
+   {
+    "bom-ref": "crypto:a3fed643e85c5f66",
+    "cryptoProperties": {
+     "algorithmProperties": {
+      "primitive": "hash"
+     },
+     "assetType": "algorithm"
+    },
+    "evidence": {
+     "occurrences": [
+      {
+       "line": 16,
+       "location": "crates/trailryx-anchor/src/oid.rs"
+      },
+      {
+       "line": 87,
+       "location": "crates/trailryx-anchor/src/rsa.rs"
+      },
+      {
+       "line": 28,
+       "location": "crates/trailryx-anchor/src/tsp.rs"
+      },
+      {
+       "line": 22,
+       "location": "crates/trailryx-crypto/src/chain.rs"
+      },
+      {
+       "line": 29,
+       "location": "crates/trailryx-crypto/src/lib.rs"
+      },
+      {
+       "line": 128,
+       "location": "crates/trailryx-crypto/src/sha384.rs"
+      },
+      {
+       "line": 785,
+       "location": "crates/trailryx-demo/src/main.rs"
+      },
+      {
+       "line": 20,
+       "location": "crates/trailryx-erasure/src/aead.rs"
+      },
+      {
+       "line": 51,
+       "location": "crates/trailryx-erasure/src/subject.rs"
+      },
+      {
+       "line": 33,
+       "location": "crates/trailryx-erasure/src/vault.rs"
+      },
+      {
+       "line": 249,
+       "location": "crates/trailryx-federation-grpc/src/codec.rs"
+      },
+      {
+       "line": 43,
+       "location": "crates/trailryx-index/src/completeness.rs"
+      },
+      {
+       "line": 22,
+       "location": "crates/trailryx-index/src/merkle.rs"
+      },
+      {
+       "line": 26,
+       "location": "crates/trailryx-index/src/segment.rs"
+      },
+      {
+       "line": 48,
+       "location": "crates/trailryx-ingest/src/bearer.rs"
+      },
+      {
+       "line": 548,
+       "location": "crates/trailryx-journal/src/journal.rs"
+      },
+      {
+       "line": 387,
+       "location": "crates/trailryx-journal/src/wire.rs"
+      },
+      {
+       "line": 75,
+       "location": "crates/trailryx-node/src/cursor.rs"
+      },
+      {
+       "line": 52,
+       "location": "crates/trailryx-otlp/src/semconv.rs"
+      },
+      {
+       "line": 55,
+       "location": "crates/trailryx-publish/src/lib.rs"
+      },
+      {
+       "line": 379,
+       "location": "crates/trailryx-record/src/record.rs"
+      },
+      {
+       "line": 39,
+       "location": "crates/trailryx-sign/src/lib.rs"
+      },
+      {
+       "line": 332,
+       "location": "crates/trailryx-store/src/evidence.rs"
+      },
+      {
+       "line": 11,
+       "location": "crates/trailryx-verify/src/merkle.rs"
+      },
+      {
+       "line": 35,
+       "location": "crates/trailryx-verify/src/p384.rs"
+      },
+      {
+       "line": 114,
+       "location": "crates/trailryx-verify/src/sha384.rs"
+      },
+      {
+       "line": 33,
+       "location": "crates/trailryx-verify/src/tsp.rs"
+      },
+      {
+       "line": 27,
+       "location": "crates/trailryx-verify/src/verify.rs"
+      }
+     ]
+    },
+    "name": "SHA-384",
+    "properties": [
+     {
+      "name": "qryx:detectors",
+      "value": "rust"
+     },
+     {
+      "name": "qryx:risk",
+      "value": "none"
+     },
+     {
+      "name": "qryx:severity",
+      "value": "none"
+     },
+     {
+      "name": "qryx:occurrences",
+      "value": "28"
+     }
+    ],
+    "type": "cryptographic-asset"
+   },
+   {
+    "bom-ref": "crypto:34ba3d92c10832e8",
+    "cryptoProperties": {
+     "algorithmProperties": {
+      "primitive": "signature"
+     },
+     "assetType": "algorithm"
+    },
+    "evidence": {
+     "occurrences": [
+      {
+       "line": 266,
+       "location": "crates/trailryx-federation-grpc/src/codec.rs"
+      },
+      {
+       "line": 98,
+       "location": "crates/trailryx-index/src/segment.rs"
+      },
+      {
+       "line": 390,
+       "location": "crates/trailryx-journal/src/wire.rs"
+      },
+      {
+       "line": 397,
+       "location": "crates/trailryx-record/src/record.rs"
+      },
+      {
+       "line": 191,
+       "location": "crates/trailryx-sign/src/lib.rs"
+      },
+      {
+       "line": 337,
+       "location": "crates/trailryx-store/src/evidence.rs"
+      }
+     ]
+    },
+    "name": "SLH-DSA",
+    "properties": [
+     {
+      "name": "qryx:detectors",
+      "value": "rust"
+     },
+     {
+      "name": "qryx:risk",
+      "value": "none"
+     },
+     {
+      "name": "qryx:severity",
+      "value": "none"
+     },
+     {
+      "name": "qryx:occurrences",
+      "value": "6"
+     }
+    ],
+    "type": "cryptographic-asset"
+   }
+  ],
+  "metadata": {
+   "component": {
+    "name": "trailryx",
+    "type": "application"
+   },
+   "tools": [
+    {
+     "name": "qryx",
+     "vendor": "qryx",
+     "version": "dev"
+    }
+   ]
+  },
+  "specVersion": "1.6",
+  "version": 1
+ },
+ "cnsa": {
+  "assets": [
+   {
+    "action": "Migrate to ML-KEM (FIPS 203) for key exchange per CNSA 2.0 \u00a73.1.",
+    "algorithm": "ECDH",
+    "deadline": "2030",
+    "locations": [
+     "crates/trailryx-crypto-aws/src/hybrid.rs:99",
+     "crates/trailryx-federation-grpc/src/codec.rs:283",
+     "crates/trailryx-index/src/segment.rs:102",
+     "crates/trailryx-journal/src/wire.rs:393",
+     "crates/trailryx-record/src/record.rs:403",
+     "crates/trailryx-store/src/evidence.rs:341"
+    ],
+    "occurrences": 6,
+    "status": "non-compliant",
+    "type": "algorithm"
+   },
+   {
+    "action": "ML-DSA-65 is post-quantum, below the CNSA 2.0 level: CNSA 2.0 approves ML-DSA-87 only. Move to ML-DSA-87 where CNSA 2.0 is required.",
+    "algorithm": "ML-DSA-65",
+    "deadline": "2030",
+    "locations": [
+     "crates/trailryx-federation-grpc/src/codec.rs:265",
+     "crates/trailryx-index/src/segment.rs:97",
+     "crates/trailryx-journal/src/wire.rs:390",
+     "crates/trailryx-record/src/record.rs:393",
+     "crates/trailryx-sign/src/lib.rs:191",
+     "crates/trailryx-store/src/evidence.rs:336"
+    ],
+    "occurrences": 6,
+    "status": "non-compliant",
+    "type": "algorithm"
+   },
+   {
+    "action": "Migrate to ML-DSA (FIPS 204) for digital signatures per CNSA 2.0 \u00a73.2.",
+    "algorithm": "ECDSA",
+    "deadline": "2030",
+    "locations": [
+     "crates/trailryx-ingest/src/jose.rs:205",
+     "crates/trailryx-node/src/signing.rs:152",
+     "crates/trailryx-verify/src/verify.rs:948"
+    ],
+    "occurrences": 3,
+    "status": "non-compliant",
+    "type": "algorithm"
+   },
+   {
+    "action": "Migrate to ML-KEM (key encapsulation) or ML-DSA (signatures) per CNSA 2.0 \u00a73.1.",
+    "algorithm": "RSA",
+    "deadline": "2030",
+    "locations": [
+     "crates/trailryx-anchor/src/lib.rs:63",
+     "crates/trailryx-anchor/src/rsa.rs:35",
+     "crates/trailryx-anchor/src/tsp.rs:31"
+    ],
+    "occurrences": 3,
+    "status": "non-compliant",
+    "type": "algorithm"
+   },
+   {
+    "action": "ML-KEM-768 is post-quantum, below the CNSA 2.0 level: CNSA 2.0 approves ML-KEM-1024 only. Move to ML-KEM-1024 where CNSA 2.0 is required.",
+    "algorithm": "ML-KEM-768",
+    "deadline": "2030",
+    "locations": [
+     "crates/trailryx-crypto-aws/src/hybrid.rs:102"
+    ],
+    "occurrences": 1,
+    "status": "non-compliant",
+    "type": "algorithm"
+   },
+   {
+    "action": "SHA-384/512 is the CNSA 2.0 approved hash function.",
+    "algorithm": "SHA-384",
+    "deadline": "n/a",
+    "locations": [
+     "crates/trailryx-anchor/src/oid.rs:16",
+     "crates/trailryx-anchor/src/rsa.rs:87",
+     "crates/trailryx-anchor/src/tsp.rs:28",
+     "crates/trailryx-crypto/src/chain.rs:22",
+     "crates/trailryx-crypto/src/lib.rs:29",
+     "crates/trailryx-crypto/src/sha384.rs:128",
+     "crates/trailryx-demo/src/main.rs:785",
+     "crates/trailryx-erasure/src/aead.rs:20",
+     "crates/trailryx-erasure/src/subject.rs:51",
+     "crates/trailryx-erasure/src/vault.rs:33",
+     "crates/trailryx-federation-grpc/src/codec.rs:249",
+     "crates/trailryx-index/src/completeness.rs:43",
+     "crates/trailryx-index/src/merkle.rs:22",
+     "crates/trailryx-index/src/segment.rs:26",
+     "crates/trailryx-ingest/src/bearer.rs:48",
+     "crates/trailryx-journal/src/journal.rs:548",
+     "crates/trailryx-journal/src/wire.rs:387",
+     "crates/trailryx-node/src/cursor.rs:75",
+     "crates/trailryx-otlp/src/semconv.rs:52",
+     "crates/trailryx-publish/src/lib.rs:55",
+     "crates/trailryx-record/src/record.rs:379",
+     "crates/trailryx-sign/src/lib.rs:39",
+     "crates/trailryx-store/src/evidence.rs:332",
+     "crates/trailryx-verify/src/merkle.rs:11",
+     "crates/trailryx-verify/src/p384.rs:35",
+     "crates/trailryx-verify/src/sha384.rs:114",
+     "crates/trailryx-verify/src/tsp.rs:33",
+     "crates/trailryx-verify/src/verify.rs:27"
+    ],
+    "occurrences": 28,
+    "status": "compliant",
+    "type": "algorithm"
+   },
+   {
+    "action": "Not assessed: qryx has no CNSA 2.0 rule for SHA-256. It is neither approved nor rejected here; grade it by hand before relying on the score.",
+    "algorithm": "SHA-256",
+    "deadline": "n/a",
+    "locations": [
+     "crates/trailryx-anchor/src/oid.rs:13",
+     "crates/trailryx-anchor/src/rsa.rs:86",
+     "crates/trailryx-anchor/src/tsp.rs:28",
+     "crates/trailryx-crypto/src/hmac.rs:20",
+     "crates/trailryx-crypto/src/lib.rs:28",
+     "crates/trailryx-crypto/src/sha256.rs:44",
+     "crates/trailryx-node/src/keyryx.rs:13",
+     "crates/trailryx-s3/src/sigv4.rs:33"
+    ],
+    "occurrences": 8,
+    "status": "not-assessed",
+    "type": "algorithm"
+   },
+   {
+    "action": "SLH-DSA (FIPS 205) is post-quantum, outside CNSA 2.0: the suite does not list SLH-DSA. It is a sound stateless hash-based hedge and not quantum-vulnerable, but it is not graded compliant; use ML-DSA-87 where CNSA 2.0 is required.",
+    "algorithm": "SLH-DSA",
+    "deadline": "n/a",
+    "locations": [
+     "crates/trailryx-federation-grpc/src/codec.rs:266",
+     "crates/trailryx-index/src/segment.rs:98",
+     "crates/trailryx-journal/src/wire.rs:390",
+     "crates/trailryx-record/src/record.rs:397",
+     "crates/trailryx-sign/src/lib.rs:191",
+     "crates/trailryx-store/src/evidence.rs:337"
+    ],
+    "occurrences": 6,
+    "status": "non-compliant",
+    "type": "algorithm"
+   },
+   {
+    "action": "Not assessed: qryx has no CNSA 2.0 rule for HMAC. It is neither approved nor rejected here; grade it by hand before relying on the score.",
+    "algorithm": "HMAC",
+    "deadline": "n/a",
+    "locations": [
+     "crates/trailryx-azure/src/sharedkey.rs:30",
+     "crates/trailryx-crypto/src/hmac.rs:26",
+     "crates/trailryx-crypto/src/lib.rs:27",
+     "crates/trailryx-s3/src/sigv4.rs:33"
+    ],
+    "occurrences": 4,
+    "status": "not-assessed",
+    "type": "algorithm"
+   },
+   {
+    "action": "Not assessed: qryx could not determine the AES key size, and CNSA 2.0 approves AES only at 256 bits. Check the configured key length where the key is created, at the location listed; AES-128 and AES-192 are not compliant.",
+    "algorithm": "AES",
+    "deadline": "n/a",
+    "locations": [
+     "crates/trailryx-crypto-aws/src/lib.rs:98"
+    ],
+    "occurrences": 1,
+    "status": "not-assessed",
+    "type": "algorithm"
+   }
+  ],
+  "root": "trailryx",
+  "standard": "CNSA 2.0",
+  "summary": {
+   "compliant": 1,
+   "issues": 0,
+   "nonCompliant": 6,
+   "notAssessed": 3,
+   "total": 10
+  }
+ },
+ "qryx": {
+  "commit": "da43fae99295b87a4d82b59bc60eca3a3c79cf70",
+  "version": "qryx dev"
+ },
+ "repo": "trailryx",
+ "source": {
+  "commit": "2aca7e9ea05c9cadc98cf4ded42084eee0d4733f",
+  "ref": "origin/main"
+ }
+}

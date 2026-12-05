@@ -1,0 +1,529 @@
+{
+ "cbom": {
+  "bomFormat": "CycloneDX",
+  "components": [
+   {
+    "bom-ref": "crypto:e9d4a42568392b85",
+    "cryptoProperties": {
+     "algorithmProperties": {
+      "primitive": "signature"
+     },
+     "assetType": "algorithm"
+    },
+    "evidence": {
+     "occurrences": [
+      {
+       "line": 80,
+       "location": "internal/config/config.go"
+      },
+      {
+       "line": 441,
+       "location": "internal/config/config.go"
+      },
+      {
+       "line": 450,
+       "location": "internal/config/config.go"
+      },
+      {
+       "line": 458,
+       "location": "internal/config/config.go"
+      },
+      {
+       "line": 139,
+       "location": "internal/config/published.go"
+      },
+      {
+       "line": 69,
+       "location": "internal/demo/demo.go"
+      },
+      {
+       "line": 70,
+       "location": "internal/demo/demo.go"
+      },
+      {
+       "line": 75,
+       "location": "internal/demo/demo.go"
+      },
+      {
+       "line": 85,
+       "location": "internal/demo/demo.go"
+      },
+      {
+       "line": 101,
+       "location": "internal/demo/demo.go"
+      },
+      {
+       "line": 120,
+       "location": "internal/demo/demo.go"
+      },
+      {
+       "line": 137,
+       "location": "internal/demo/demo.go"
+      },
+      {
+       "line": 145,
+       "location": "internal/demo/demo.go"
+      },
+      {
+       "line": 145,
+       "location": "internal/demo/demo.go"
+      },
+      {
+       "line": 176,
+       "location": "internal/demo/demo.go"
+      },
+      {
+       "line": 196,
+       "location": "internal/demo/demo.go"
+      },
+      {
+       "line": 213,
+       "location": "internal/demo/demo.go"
+      },
+      {
+       "line": 235,
+       "location": "internal/demo/demo.go"
+      },
+      {
+       "line": 54,
+       "location": "internal/keyryxtest/keyryxtest.go"
+      },
+      {
+       "line": 63,
+       "location": "internal/keyryxtest/keyryxtest.go"
+      },
+      {
+       "line": 124,
+       "location": "internal/keyryxtest/keyryxtest.go"
+      },
+      {
+       "line": 411,
+       "location": "internal/keyryxtest/keyryxtest.go"
+      },
+      {
+       "line": 430,
+       "location": "internal/keyryxtest/keyryxtest.go"
+      },
+      {
+       "line": 435,
+       "location": "internal/keyryxtest/keyryxtest.go"
+      },
+      {
+       "line": 450,
+       "location": "internal/keyryxtest/keyryxtest.go"
+      },
+      {
+       "line": 93,
+       "location": "internal/signer/signer.go"
+      },
+      {
+       "line": 99,
+       "location": "internal/signer/signer.go"
+      },
+      {
+       "line": 106,
+       "location": "internal/signer/signer.go"
+      },
+      {
+       "line": 117,
+       "location": "internal/signer/signer.go"
+      },
+      {
+       "line": 365,
+       "location": "internal/statement/statement.go"
+      },
+      {
+       "line": 370,
+       "location": "internal/statement/statement.go"
+      },
+      {
+       "line": 446,
+       "location": "internal/statement/statement.go"
+      },
+      {
+       "line": 453,
+       "location": "internal/statement/statement.go"
+      },
+      {
+       "line": 288,
+       "location": "labs/oidc-keycloak/vxlab/main.go"
+      },
+      {
+       "line": 304,
+       "location": "labs/oidc-keycloak/vxlab/main.go"
+      },
+      {
+       "line": 312,
+       "location": "labs/oidc-keycloak/vxlab/main.go"
+      },
+      {
+       "line": 325,
+       "location": "labs/oidc-keycloak/vxlab/main.go"
+      }
+     ]
+    },
+    "name": "ECDSA",
+    "properties": [
+     {
+      "name": "qryx:detectors",
+      "value": "goast"
+     },
+     {
+      "name": "qryx:risk",
+      "value": "quantum-vulnerable"
+     },
+     {
+      "name": "qryx:severity",
+      "value": "high"
+     },
+     {
+      "name": "qryx:occurrences",
+      "value": "37"
+     },
+     {
+      "name": "qryx:reason",
+      "value": "ECDSA is quantum-vulnerable (Shor); migrate to ML-DSA"
+     }
+    ],
+    "type": "cryptographic-asset"
+   },
+   {
+    "bom-ref": "crypto:f1236ab9cf02a11d",
+    "cryptoProperties": {
+     "algorithmProperties": {
+      "primitive": "signature"
+     },
+     "assetType": "algorithm"
+    },
+    "evidence": {
+     "occurrences": [
+      {
+       "line": 278,
+       "location": "labs/oidc-keycloak/vxlab/main.go"
+      }
+     ]
+    },
+    "name": "RSA",
+    "properties": [
+     {
+      "name": "qryx:detectors",
+      "value": "goast"
+     },
+     {
+      "name": "qryx:risk",
+      "value": "quantum-vulnerable"
+     },
+     {
+      "name": "qryx:severity",
+      "value": "high"
+     },
+     {
+      "name": "qryx:occurrences",
+      "value": "1"
+     },
+     {
+      "name": "qryx:reason",
+      "value": "RSA is broken by a cryptographically relevant quantum computer (Shor); migrate to ML-KEM/ML-DSA"
+     }
+    ],
+    "type": "cryptographic-asset"
+   },
+   {
+    "bom-ref": "crypto:bce3982c294ce402",
+    "cryptoProperties": {
+     "algorithmProperties": {
+      "primitive": "hash"
+     },
+     "assetType": "algorithm"
+    },
+    "evidence": {
+     "occurrences": [
+      {
+       "line": 81,
+       "location": "internal/agents/agents.go"
+      },
+      {
+       "line": 178,
+       "location": "internal/agents/agents.go"
+      },
+      {
+       "line": 182,
+       "location": "internal/agents/agents.go"
+      },
+      {
+       "line": 231,
+       "location": "internal/agents/agents.go"
+      },
+      {
+       "line": 232,
+       "location": "internal/agents/agents.go"
+      },
+      {
+       "line": 234,
+       "location": "internal/agents/agents.go"
+      },
+      {
+       "line": 767,
+       "location": "internal/api/api.go"
+      },
+      {
+       "line": 195,
+       "location": "internal/demo/demo.go"
+      },
+      {
+       "line": 234,
+       "location": "internal/demo/demo.go"
+      },
+      {
+       "line": 75,
+       "location": "internal/keyryxtest/keyryxtest.go"
+      },
+      {
+       "line": 445,
+       "location": "internal/keyryxtest/keyryxtest.go"
+      },
+      {
+       "line": 116,
+       "location": "internal/signer/signer.go"
+      },
+      {
+       "line": 233,
+       "location": "internal/statement/statement.go"
+      },
+      {
+       "line": 48,
+       "location": "internal/xaa/clients.go"
+      },
+      {
+       "line": 100,
+       "location": "internal/xaa/clients.go"
+      },
+      {
+       "line": 101,
+       "location": "internal/xaa/clients.go"
+      },
+      {
+       "line": 107,
+       "location": "internal/xaa/clients.go"
+      },
+      {
+       "line": 135,
+       "location": "internal/xaa/clients.go"
+      },
+      {
+       "line": 233,
+       "location": "labs/oidc-keycloak/vxlab/main.go"
+      },
+      {
+       "line": 324,
+       "location": "labs/oidc-keycloak/vxlab/main.go"
+      }
+     ]
+    },
+    "name": "SHA-256",
+    "properties": [
+     {
+      "name": "qryx:detectors",
+      "value": "goast"
+     },
+     {
+      "name": "qryx:risk",
+      "value": "none"
+     },
+     {
+      "name": "qryx:severity",
+      "value": "none"
+     },
+     {
+      "name": "qryx:occurrences",
+      "value": "20"
+     }
+    ],
+    "type": "cryptographic-asset"
+   },
+   {
+    "bom-ref": "crypto:38598a4f4ca525ee",
+    "cryptoProperties": {
+     "algorithmProperties": {
+      "primitive": "hash"
+     },
+     "assetType": "algorithm"
+    },
+    "evidence": {
+     "occurrences": [
+      {
+       "line": 123,
+       "location": "internal/keyryxtest/keyryxtest.go"
+      },
+      {
+       "line": 442,
+       "location": "internal/keyryxtest/keyryxtest.go"
+      },
+      {
+       "line": 369,
+       "location": "internal/statement/statement.go"
+      }
+     ]
+    },
+    "name": "SHA-512",
+    "properties": [
+     {
+      "name": "qryx:detectors",
+      "value": "goast"
+     },
+     {
+      "name": "qryx:risk",
+      "value": "none"
+     },
+     {
+      "name": "qryx:severity",
+      "value": "none"
+     },
+     {
+      "name": "qryx:occurrences",
+      "value": "3"
+     }
+    ],
+    "type": "cryptographic-asset"
+   }
+  ],
+  "metadata": {
+   "component": {
+    "name": "vouchryx",
+    "type": "application"
+   },
+   "tools": [
+    {
+     "name": "qryx",
+     "vendor": "qryx",
+     "version": "dev"
+    }
+   ]
+  },
+  "specVersion": "1.6",
+  "version": 1
+ },
+ "cnsa": {
+  "assets": [
+   {
+    "action": "Migrate to ML-DSA (FIPS 204) for digital signatures per CNSA 2.0 \u00a73.2.",
+    "algorithm": "ECDSA",
+    "deadline": "2030",
+    "locations": [
+     "internal/config/config.go:80",
+     "internal/config/config.go:441",
+     "internal/config/config.go:450",
+     "internal/config/config.go:458",
+     "internal/config/published.go:139",
+     "internal/demo/demo.go:69",
+     "internal/demo/demo.go:70",
+     "internal/demo/demo.go:75",
+     "internal/demo/demo.go:85",
+     "internal/demo/demo.go:101",
+     "internal/demo/demo.go:120",
+     "internal/demo/demo.go:137",
+     "internal/demo/demo.go:145",
+     "internal/demo/demo.go:145",
+     "internal/demo/demo.go:176",
+     "internal/demo/demo.go:196",
+     "internal/demo/demo.go:213",
+     "internal/demo/demo.go:235",
+     "internal/keyryxtest/keyryxtest.go:54",
+     "internal/keyryxtest/keyryxtest.go:63",
+     "internal/keyryxtest/keyryxtest.go:124",
+     "internal/keyryxtest/keyryxtest.go:411",
+     "internal/keyryxtest/keyryxtest.go:430",
+     "internal/keyryxtest/keyryxtest.go:435",
+     "internal/keyryxtest/keyryxtest.go:450",
+     "internal/signer/signer.go:93",
+     "internal/signer/signer.go:99",
+     "internal/signer/signer.go:106",
+     "internal/signer/signer.go:117",
+     "internal/statement/statement.go:365",
+     "internal/statement/statement.go:370",
+     "internal/statement/statement.go:446",
+     "internal/statement/statement.go:453",
+     "labs/oidc-keycloak/vxlab/main.go:288",
+     "labs/oidc-keycloak/vxlab/main.go:304",
+     "labs/oidc-keycloak/vxlab/main.go:312",
+     "labs/oidc-keycloak/vxlab/main.go:325"
+    ],
+    "occurrences": 37,
+    "status": "non-compliant",
+    "type": "algorithm"
+   },
+   {
+    "action": "Migrate to ML-KEM (key encapsulation) or ML-DSA (signatures) per CNSA 2.0 \u00a73.1.",
+    "algorithm": "RSA",
+    "deadline": "2030",
+    "locations": [
+     "labs/oidc-keycloak/vxlab/main.go:278"
+    ],
+    "occurrences": 1,
+    "status": "non-compliant",
+    "type": "algorithm"
+   },
+   {
+    "action": "Not assessed: qryx has no CNSA 2.0 rule for SHA-256. It is neither approved nor rejected here; grade it by hand before relying on the score.",
+    "algorithm": "SHA-256",
+    "deadline": "n/a",
+    "locations": [
+     "internal/agents/agents.go:81",
+     "internal/agents/agents.go:178",
+     "internal/agents/agents.go:182",
+     "internal/agents/agents.go:231",
+     "internal/agents/agents.go:232",
+     "internal/agents/agents.go:234",
+     "internal/api/api.go:767",
+     "internal/demo/demo.go:195",
+     "internal/demo/demo.go:234",
+     "internal/keyryxtest/keyryxtest.go:75",
+     "internal/keyryxtest/keyryxtest.go:445",
+     "internal/signer/signer.go:116",
+     "internal/statement/statement.go:233",
+     "internal/xaa/clients.go:48",
+     "internal/xaa/clients.go:100",
+     "internal/xaa/clients.go:101",
+     "internal/xaa/clients.go:107",
+     "internal/xaa/clients.go:135",
+     "labs/oidc-keycloak/vxlab/main.go:233",
+     "labs/oidc-keycloak/vxlab/main.go:324"
+    ],
+    "occurrences": 20,
+    "status": "not-assessed",
+    "type": "algorithm"
+   },
+   {
+    "action": "SHA-384/512 is the CNSA 2.0 approved hash function.",
+    "algorithm": "SHA-512",
+    "deadline": "n/a",
+    "locations": [
+     "internal/keyryxtest/keyryxtest.go:123",
+     "internal/keyryxtest/keyryxtest.go:442",
+     "internal/statement/statement.go:369"
+    ],
+    "occurrences": 3,
+    "status": "compliant",
+    "type": "algorithm"
+   }
+  ],
+  "root": "vouchryx",
+  "standard": "CNSA 2.0",
+  "summary": {
+   "compliant": 1,
+   "issues": 0,
+   "nonCompliant": 2,
+   "notAssessed": 1,
+   "total": 4
+  }
+ },
+ "qryx": {
+  "commit": "da43fae99295b87a4d82b59bc60eca3a3c79cf70",
+  "version": "qryx dev"
+ },
+ "repo": "vouchryx",
+ "source": {
+  "commit": "4bae2e9859abec7ef89c7d1ed64b0ac9113e8256",
+  "ref": "origin/main"
+ }
+}

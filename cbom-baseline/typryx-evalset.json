@@ -1,0 +1,102 @@
+{
+ "cbom": {
+  "bomFormat": "CycloneDX",
+  "components": [
+   {
+    "bom-ref": "crypto:bce3982c294ce402",
+    "cryptoProperties": {
+     "algorithmProperties": {
+      "primitive": "hash"
+     },
+     "assetType": "algorithm"
+    },
+    "evidence": {
+     "occurrences": [
+      {
+       "line": 25,
+       "location": "baseline/predict.py"
+      },
+      {
+       "line": 41,
+       "location": "bench/run.py"
+      },
+      {
+       "line": 91,
+       "location": "gen/build.py"
+      }
+     ]
+    },
+    "name": "SHA-256",
+    "properties": [
+     {
+      "name": "qryx:detectors",
+      "value": "cryptocall"
+     },
+     {
+      "name": "qryx:risk",
+      "value": "none"
+     },
+     {
+      "name": "qryx:severity",
+      "value": "none"
+     },
+     {
+      "name": "qryx:occurrences",
+      "value": "3"
+     }
+    ],
+    "type": "cryptographic-asset"
+   }
+  ],
+  "metadata": {
+   "component": {
+    "name": "typryx-evalset",
+    "type": "application"
+   },
+   "tools": [
+    {
+     "name": "qryx",
+     "vendor": "qryx",
+     "version": "dev"
+    }
+   ]
+  },
+  "specVersion": "1.6",
+  "version": 1
+ },
+ "cnsa": {
+  "assets": [
+   {
+    "action": "Not assessed: qryx has no CNSA 2.0 rule for SHA-256. It is neither approved nor rejected here; grade it by hand before relying on the score.",
+    "algorithm": "SHA-256",
+    "deadline": "n/a",
+    "locations": [
+     "baseline/predict.py:25",
+     "bench/run.py:41",
+     "gen/build.py:91"
+    ],
+    "occurrences": 3,
+    "status": "not-assessed",
+    "type": "algorithm"
+   }
+  ],
+  "root": "typryx-evalset",
+  "standard": "CNSA 2.0",
+  "summary": {
+   "compliant": 0,
+   "issues": 0,
+   "nonCompliant": 0,
+   "notAssessed": 1,
+   "total": 1
+  }
+ },
+ "qryx": {
+  "commit": "da43fae99295b87a4d82b59bc60eca3a3c79cf70",
+  "version": "qryx dev"
+ },
+ "repo": "typryx-evalset",
+ "source": {
+  "commit": "bfe0331a3913d4bf8d140111fbfb05146bd438e1",
+  "ref": "origin/main"
+ }
+}

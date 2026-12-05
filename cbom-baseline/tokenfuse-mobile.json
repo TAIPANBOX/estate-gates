@@ -1,0 +1,42 @@
+{
+ "cbom": {
+  "bomFormat": "CycloneDX",
+  "components": null,
+  "metadata": {
+   "component": {
+    "name": "tokenfuse-mobile",
+    "type": "application"
+   },
+   "tools": [
+    {
+     "name": "qryx",
+     "vendor": "qryx",
+     "version": "dev"
+    }
+   ]
+  },
+  "specVersion": "1.6",
+  "version": 1
+ },
+ "cnsa": {
+  "assets": null,
+  "root": "tokenfuse-mobile",
+  "standard": "CNSA 2.0",
+  "summary": {
+   "compliant": 0,
+   "issues": 0,
+   "nonCompliant": 0,
+   "notAssessed": 0,
+   "total": 0
+  }
+ },
+ "qryx": {
+  "commit": "da43fae99295b87a4d82b59bc60eca3a3c79cf70",
+  "version": "qryx dev"
+ },
+ "repo": "tokenfuse-mobile",
+ "source": {
+  "commit": "3063058c44a07c8a3dfee772b7261797ba03c7f4",
+  "ref": "origin/main"
+ }
+}

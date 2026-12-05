@@ -1,0 +1,444 @@
+{
+ "cbom": {
+  "bomFormat": "CycloneDX",
+  "components": [
+   {
+    "bom-ref": "crypto:e9d4a42568392b85",
+    "cryptoProperties": {
+     "algorithmProperties": {
+      "primitive": "signature"
+     },
+     "assetType": "algorithm"
+    },
+    "evidence": {
+     "occurrences": [
+      {
+       "line": 38,
+       "location": "cmd/agent-conform/checkpoints.go"
+      },
+      {
+       "line": 63,
+       "location": "cmd/agent-conform/checkpoints.go"
+      },
+      {
+       "line": 77,
+       "location": "cmd/agent-conform/checkpoints.go"
+      },
+      {
+       "line": 102,
+       "location": "cmd/agent-conform/checkpoints.go"
+      },
+      {
+       "line": 124,
+       "location": "cmd/agent-conform/checkpoints.go"
+      },
+      {
+       "line": 244,
+       "location": "cmd/agent-conform/watchdir.go"
+      },
+      {
+       "line": 121,
+       "location": "delegation/jose.go"
+      },
+      {
+       "line": 182,
+       "location": "delegation/jose.go"
+      },
+      {
+       "line": 200,
+       "location": "delegation/jose.go"
+      },
+      {
+       "line": 361,
+       "location": "delegation/jose.go"
+      },
+      {
+       "line": 421,
+       "location": "delegation/jose.go"
+      },
+      {
+       "line": 454,
+       "location": "delegation/jose.go"
+      },
+      {
+       "line": 567,
+       "location": "event/checkpoint.go"
+      },
+      {
+       "line": 667,
+       "location": "event/checkpoint.go"
+      },
+      {
+       "line": 756,
+       "location": "event/checkpoint.go"
+      },
+      {
+       "line": 776,
+       "location": "event/checkpoint.go"
+      },
+      {
+       "line": 64,
+       "location": "keyclient/delegated.go"
+      },
+      {
+       "line": 227,
+       "location": "keyclient/delegated.go"
+      },
+      {
+       "line": 356,
+       "location": "keyclient/delegated.go"
+      },
+      {
+       "line": 357,
+       "location": "keyclient/delegated.go"
+      },
+      {
+       "line": 100,
+       "location": "keyclient/jwks.go"
+      }
+     ]
+    },
+    "name": "ECDSA",
+    "properties": [
+     {
+      "name": "qryx:detectors",
+      "value": "goast"
+     },
+     {
+      "name": "qryx:risk",
+      "value": "quantum-vulnerable"
+     },
+     {
+      "name": "qryx:severity",
+      "value": "high"
+     },
+     {
+      "name": "qryx:occurrences",
+      "value": "21"
+     },
+     {
+      "name": "qryx:reason",
+      "value": "ECDSA is quantum-vulnerable (Shor); migrate to ML-DSA"
+     }
+    ],
+    "type": "cryptographic-asset"
+   },
+   {
+    "bom-ref": "crypto:f1236ab9cf02a11d",
+    "cryptoProperties": {
+     "algorithmProperties": {
+      "primitive": "signature"
+     },
+     "assetType": "algorithm"
+    },
+    "evidence": {
+     "occurrences": [
+      {
+       "line": 371,
+       "location": "delegation/jose.go"
+      },
+      {
+       "line": 475,
+       "location": "delegation/jose.go"
+      },
+      {
+       "line": 496,
+       "location": "delegation/jose.go"
+      }
+     ]
+    },
+    "name": "RSA",
+    "properties": [
+     {
+      "name": "qryx:detectors",
+      "value": "goast"
+     },
+     {
+      "name": "qryx:risk",
+      "value": "quantum-vulnerable"
+     },
+     {
+      "name": "qryx:severity",
+      "value": "high"
+     },
+     {
+      "name": "qryx:occurrences",
+      "value": "3"
+     },
+     {
+      "name": "qryx:reason",
+      "value": "RSA is broken by a cryptographically relevant quantum computer (Shor); migrate to ML-KEM/ML-DSA"
+     }
+    ],
+    "type": "cryptographic-asset"
+   },
+   {
+    "bom-ref": "crypto:bce3982c294ce402",
+    "cryptoProperties": {
+     "algorithmProperties": {
+      "primitive": "hash"
+     },
+     "assetType": "algorithm"
+    },
+    "evidence": {
+     "occurrences": [
+      {
+       "line": 94,
+       "location": "cmd/agent-conform/checkpoints.go"
+      },
+      {
+       "line": 127,
+       "location": "delegation/access.go"
+      },
+      {
+       "line": 173,
+       "location": "delegation/jose.go"
+      },
+      {
+       "line": 199,
+       "location": "delegation/jose.go"
+      },
+      {
+       "line": 405,
+       "location": "delegation/jose.go"
+      },
+      {
+       "line": 530,
+       "location": "delegation/jose.go"
+      },
+      {
+       "line": 142,
+       "location": "event/chain.go"
+      },
+      {
+       "line": 344,
+       "location": "event/checkpoint.go"
+      },
+      {
+       "line": 396,
+       "location": "event/checkpoint.go"
+      },
+      {
+       "line": 421,
+       "location": "event/checkpoint.go"
+      },
+      {
+       "line": 437,
+       "location": "event/checkpoint.go"
+      },
+      {
+       "line": 468,
+       "location": "event/checkpoint.go"
+      },
+      {
+       "line": 587,
+       "location": "event/checkpoint.go"
+      },
+      {
+       "line": 613,
+       "location": "event/checkpoint.go"
+      },
+      {
+       "line": 653,
+       "location": "event/checkpoint.go"
+      },
+      {
+       "line": 773,
+       "location": "event/checkpoint.go"
+      },
+      {
+       "line": 350,
+       "location": "keyclient/delegated.go"
+      }
+     ]
+    },
+    "name": "SHA-256",
+    "properties": [
+     {
+      "name": "qryx:detectors",
+      "value": "goast"
+     },
+     {
+      "name": "qryx:risk",
+      "value": "none"
+     },
+     {
+      "name": "qryx:severity",
+      "value": "none"
+     },
+     {
+      "name": "qryx:occurrences",
+      "value": "17"
+     }
+    ],
+    "type": "cryptographic-asset"
+   },
+   {
+    "bom-ref": "crypto:38598a4f4ca525ee",
+    "cryptoProperties": {
+     "algorithmProperties": {
+      "primitive": "hash"
+     },
+     "assetType": "algorithm"
+    },
+    "evidence": {
+     "occurrences": [
+      {
+       "line": 399,
+       "location": "delegation/jose.go"
+      },
+      {
+       "line": 402,
+       "location": "delegation/jose.go"
+      },
+      {
+       "line": 347,
+       "location": "keyclient/delegated.go"
+      }
+     ]
+    },
+    "name": "SHA-512",
+    "properties": [
+     {
+      "name": "qryx:detectors",
+      "value": "goast"
+     },
+     {
+      "name": "qryx:risk",
+      "value": "none"
+     },
+     {
+      "name": "qryx:severity",
+      "value": "none"
+     },
+     {
+      "name": "qryx:occurrences",
+      "value": "3"
+     }
+    ],
+    "type": "cryptographic-asset"
+   }
+  ],
+  "metadata": {
+   "component": {
+    "name": "agent-stack-go",
+    "type": "application"
+   },
+   "tools": [
+    {
+     "name": "qryx",
+     "vendor": "qryx",
+     "version": "dev"
+    }
+   ]
+  },
+  "specVersion": "1.6",
+  "version": 1
+ },
+ "cnsa": {
+  "assets": [
+   {
+    "action": "Migrate to ML-DSA (FIPS 204) for digital signatures per CNSA 2.0 \u00a73.2.",
+    "algorithm": "ECDSA",
+    "deadline": "2030",
+    "locations": [
+     "cmd/agent-conform/checkpoints.go:38",
+     "cmd/agent-conform/checkpoints.go:63",
+     "cmd/agent-conform/checkpoints.go:77",
+     "cmd/agent-conform/checkpoints.go:102",
+     "cmd/agent-conform/checkpoints.go:124",
+     "cmd/agent-conform/watchdir.go:244",
+     "delegation/jose.go:121",
+     "delegation/jose.go:182",
+     "delegation/jose.go:200",
+     "delegation/jose.go:361",
+     "delegation/jose.go:421",
+     "delegation/jose.go:454",
+     "event/checkpoint.go:567",
+     "event/checkpoint.go:667",
+     "event/checkpoint.go:756",
+     "event/checkpoint.go:776",
+     "keyclient/delegated.go:64",
+     "keyclient/delegated.go:227",
+     "keyclient/delegated.go:356",
+     "keyclient/delegated.go:357",
+     "keyclient/jwks.go:100"
+    ],
+    "occurrences": 21,
+    "status": "non-compliant",
+    "type": "algorithm"
+   },
+   {
+    "action": "Migrate to ML-KEM (key encapsulation) or ML-DSA (signatures) per CNSA 2.0 \u00a73.1.",
+    "algorithm": "RSA",
+    "deadline": "2030",
+    "locations": [
+     "delegation/jose.go:371",
+     "delegation/jose.go:475",
+     "delegation/jose.go:496"
+    ],
+    "occurrences": 3,
+    "status": "non-compliant",
+    "type": "algorithm"
+   },
+   {
+    "action": "Not assessed: qryx has no CNSA 2.0 rule for SHA-256. It is neither approved nor rejected here; grade it by hand before relying on the score.",
+    "algorithm": "SHA-256",
+    "deadline": "n/a",
+    "locations": [
+     "cmd/agent-conform/checkpoints.go:94",
+     "delegation/access.go:127",
+     "delegation/jose.go:173",
+     "delegation/jose.go:199",
+     "delegation/jose.go:405",
+     "delegation/jose.go:530",
+     "event/chain.go:142",
+     "event/checkpoint.go:344",
+     "event/checkpoint.go:396",
+     "event/checkpoint.go:421",
+     "event/checkpoint.go:437",
+     "event/checkpoint.go:468",
+     "event/checkpoint.go:587",
+     "event/checkpoint.go:613",
+     "event/checkpoint.go:653",
+     "event/checkpoint.go:773",
+     "keyclient/delegated.go:350"
+    ],
+    "occurrences": 17,
+    "status": "not-assessed",
+    "type": "algorithm"
+   },
+   {
+    "action": "SHA-384/512 is the CNSA 2.0 approved hash function.",
+    "algorithm": "SHA-512",
+    "deadline": "n/a",
+    "locations": [
+     "delegation/jose.go:399",
+     "delegation/jose.go:402",
+     "keyclient/delegated.go:347"
+    ],
+    "occurrences": 3,
+    "status": "compliant",
+    "type": "algorithm"
+   }
+  ],
+  "root": "agent-stack-go",
+  "standard": "CNSA 2.0",
+  "summary": {
+   "compliant": 1,
+   "issues": 0,
+   "nonCompliant": 2,
+   "notAssessed": 1,
+   "total": 4
+  }
+ },
+ "qryx": {
+  "commit": "da43fae99295b87a4d82b59bc60eca3a3c79cf70",
+  "version": "qryx dev"
+ },
+ "repo": "agent-stack-go",
+ "source": {
+  "commit": "a1f68a594082c561124d790c99448b3b95090ad6",
+  "ref": "origin/main"
+ }
+}

@@ -1,0 +1,467 @@
+{
+ "cbom": {
+  "bomFormat": "CycloneDX",
+  "components": [
+   {
+    "bom-ref": "crypto:e9d4a42568392b85",
+    "cryptoProperties": {
+     "algorithmProperties": {
+      "primitive": "signature"
+     },
+     "assetType": "algorithm"
+    },
+    "evidence": {
+     "occurrences": [
+      {
+       "line": 119,
+       "location": "internal/keystore/keystore.go"
+      },
+      {
+       "line": 448,
+       "location": "internal/keystore/keystore.go"
+      },
+      {
+       "line": 476,
+       "location": "internal/keystore/keystore.go"
+      },
+      {
+       "line": 480,
+       "location": "internal/keystore/keystore.go"
+      },
+      {
+       "line": 508,
+       "location": "internal/keystore/keystore.go"
+      },
+      {
+       "line": 674,
+       "location": "internal/keystore/keystore.go"
+      },
+      {
+       "line": 675,
+       "location": "internal/keystore/keystore.go"
+      },
+      {
+       "line": 715,
+       "location": "internal/keystore/keystore.go"
+      },
+      {
+       "line": 290,
+       "location": "internal/statement/statement.go"
+      }
+     ]
+    },
+    "name": "ECDSA",
+    "properties": [
+     {
+      "name": "qryx:detectors",
+      "value": "goast"
+     },
+     {
+      "name": "qryx:risk",
+      "value": "quantum-vulnerable"
+     },
+     {
+      "name": "qryx:severity",
+      "value": "high"
+     },
+     {
+      "name": "qryx:occurrences",
+      "value": "9"
+     },
+     {
+      "name": "qryx:reason",
+      "value": "ECDSA is quantum-vulnerable (Shor); migrate to ML-DSA"
+     }
+    ],
+    "type": "cryptographic-asset"
+   },
+   {
+    "bom-ref": "crypto:3b44eb2f86474a55",
+    "cryptoProperties": {
+     "algorithmProperties": {
+      "primitive": "hash"
+     },
+     "assetType": "algorithm"
+    },
+    "evidence": {
+     "occurrences": [
+      {
+       "line": 401,
+       "location": "internal/tsa/tsa.go"
+      }
+     ]
+    },
+    "name": "SHA-1",
+    "properties": [
+     {
+      "name": "qryx:detectors",
+      "value": "goast"
+     },
+     {
+      "name": "qryx:risk",
+      "value": "weak"
+     },
+     {
+      "name": "qryx:severity",
+      "value": "high"
+     },
+     {
+      "name": "qryx:occurrences",
+      "value": "1"
+     },
+     {
+      "name": "qryx:reason",
+      "value": "SHA-1 is collision-broken; migrate to SHA-256+"
+     }
+    ],
+    "type": "cryptographic-asset"
+   },
+   {
+    "bom-ref": "crypto:6e76dcff8c3c83a9",
+    "cryptoProperties": {
+     "algorithmProperties": {
+      "primitive": "block-cipher"
+     },
+     "assetType": "algorithm"
+    },
+    "evidence": {
+     "occurrences": [
+      {
+       "line": 395,
+       "location": "internal/keystore/keystore.go"
+      }
+     ]
+    },
+    "name": "AES",
+    "properties": [
+     {
+      "name": "qryx:detectors",
+      "value": "goast"
+     },
+     {
+      "name": "qryx:risk",
+      "value": "none"
+     },
+     {
+      "name": "qryx:severity",
+      "value": "none"
+     },
+     {
+      "name": "qryx:occurrences",
+      "value": "1"
+     }
+    ],
+    "type": "cryptographic-asset"
+   },
+   {
+    "bom-ref": "crypto:bce3982c294ce402",
+    "cryptoProperties": {
+     "algorithmProperties": {
+      "primitive": "hash"
+     },
+     "assetType": "algorithm"
+    },
+    "evidence": {
+     "occurrences": [
+      {
+       "line": 550,
+       "location": "internal/api/api.go"
+      },
+      {
+       "line": 868,
+       "location": "internal/api/api.go"
+      },
+      {
+       "line": 173,
+       "location": "internal/certify/certify.go"
+      },
+      {
+       "line": 65,
+       "location": "internal/checkpoint/checkpoint.go"
+      },
+      {
+       "line": 301,
+       "location": "internal/checkpoint/checkpoint.go"
+      },
+      {
+       "line": 269,
+       "location": "internal/keystore/keystore.go"
+      },
+      {
+       "line": 380,
+       "location": "internal/keystore/keystore.go"
+      },
+      {
+       "line": 488,
+       "location": "internal/keystore/keystore.go"
+      },
+      {
+       "line": 669,
+       "location": "internal/keystore/keystore.go"
+      },
+      {
+       "line": 708,
+       "location": "internal/keystore/keystore.go"
+      },
+      {
+       "line": 376,
+       "location": "internal/policy/policy.go"
+      },
+      {
+       "line": 211,
+       "location": "internal/statement/statement.go"
+      },
+      {
+       "line": 94,
+       "location": "internal/uselog/uselog.go"
+      },
+      {
+       "line": 504,
+       "location": "internal/witness/witness.go"
+      },
+      {
+       "line": 640,
+       "location": "internal/witness/witness.go"
+      },
+      {
+       "line": 654,
+       "location": "internal/witness/witness.go"
+      },
+      {
+       "line": 795,
+       "location": "internal/witness/witness.go"
+      },
+      {
+       "line": 818,
+       "location": "internal/witness/witness.go"
+      }
+     ]
+    },
+    "name": "SHA-256",
+    "properties": [
+     {
+      "name": "qryx:detectors",
+      "value": "goast"
+     },
+     {
+      "name": "qryx:risk",
+      "value": "none"
+     },
+     {
+      "name": "qryx:severity",
+      "value": "none"
+     },
+     {
+      "name": "qryx:occurrences",
+      "value": "18"
+     }
+    ],
+    "type": "cryptographic-asset"
+   },
+   {
+    "bom-ref": "crypto:38598a4f4ca525ee",
+    "cryptoProperties": {
+     "algorithmProperties": {
+      "primitive": "hash"
+     },
+     "assetType": "algorithm"
+    },
+    "evidence": {
+     "occurrences": [
+      {
+       "line": 131,
+       "location": "cmd/keyryx/witness.go"
+      },
+      {
+       "line": 153,
+       "location": "internal/keystore/keystore.go"
+      },
+      {
+       "line": 391,
+       "location": "internal/keystore/keystore.go"
+      },
+      {
+       "line": 666,
+       "location": "internal/keystore/keystore.go"
+      },
+      {
+       "line": 705,
+       "location": "internal/keystore/keystore.go"
+      },
+      {
+       "line": 21,
+       "location": "internal/merkle/merkle.go"
+      },
+      {
+       "line": 25,
+       "location": "internal/merkle/merkle.go"
+      },
+      {
+       "line": 34,
+       "location": "internal/merkle/merkle.go"
+      },
+      {
+       "line": 218,
+       "location": "internal/trailryx/trailryx.go"
+      },
+      {
+       "line": 245,
+       "location": "internal/trailryx/trailryx.go"
+      },
+      {
+       "line": 88,
+       "location": "internal/tsa/tsa.go"
+      }
+     ]
+    },
+    "name": "SHA-512",
+    "properties": [
+     {
+      "name": "qryx:detectors",
+      "value": "goast"
+     },
+     {
+      "name": "qryx:risk",
+      "value": "none"
+     },
+     {
+      "name": "qryx:severity",
+      "value": "none"
+     },
+     {
+      "name": "qryx:occurrences",
+      "value": "11"
+     }
+    ],
+    "type": "cryptographic-asset"
+   }
+  ],
+  "metadata": {
+   "component": {
+    "name": "keyryx",
+    "type": "application"
+   },
+   "tools": [
+    {
+     "name": "qryx",
+     "vendor": "qryx",
+     "version": "dev"
+    }
+   ]
+  },
+  "specVersion": "1.6",
+  "version": 1
+ },
+ "cnsa": {
+  "assets": [
+   {
+    "action": "SHA-1 is not approved by CNSA 2.0; replace immediately.",
+    "algorithm": "SHA-1",
+    "deadline": "immediate",
+    "locations": [
+     "internal/tsa/tsa.go:401"
+    ],
+    "occurrences": 1,
+    "status": "non-compliant",
+    "type": "algorithm"
+   },
+   {
+    "action": "Migrate to ML-DSA (FIPS 204) for digital signatures per CNSA 2.0 \u00a73.2.",
+    "algorithm": "ECDSA",
+    "deadline": "2030",
+    "locations": [
+     "internal/keystore/keystore.go:119",
+     "internal/keystore/keystore.go:448",
+     "internal/keystore/keystore.go:476",
+     "internal/keystore/keystore.go:480",
+     "internal/keystore/keystore.go:508",
+     "internal/keystore/keystore.go:674",
+     "internal/keystore/keystore.go:675",
+     "internal/keystore/keystore.go:715",
+     "internal/statement/statement.go:290"
+    ],
+    "occurrences": 9,
+    "status": "non-compliant",
+    "type": "algorithm"
+   },
+   {
+    "action": "Not assessed: qryx has no CNSA 2.0 rule for SHA-256. It is neither approved nor rejected here; grade it by hand before relying on the score.",
+    "algorithm": "SHA-256",
+    "deadline": "n/a",
+    "locations": [
+     "internal/api/api.go:550",
+     "internal/api/api.go:868",
+     "internal/certify/certify.go:173",
+     "internal/checkpoint/checkpoint.go:65",
+     "internal/checkpoint/checkpoint.go:301",
+     "internal/keystore/keystore.go:269",
+     "internal/keystore/keystore.go:380",
+     "internal/keystore/keystore.go:488",
+     "internal/keystore/keystore.go:669",
+     "internal/keystore/keystore.go:708",
+     "internal/policy/policy.go:376",
+     "internal/statement/statement.go:211",
+     "internal/uselog/uselog.go:94",
+     "internal/witness/witness.go:504",
+     "internal/witness/witness.go:640",
+     "internal/witness/witness.go:654",
+     "internal/witness/witness.go:795",
+     "internal/witness/witness.go:818"
+    ],
+    "occurrences": 18,
+    "status": "not-assessed",
+    "type": "algorithm"
+   },
+   {
+    "action": "SHA-384/512 is the CNSA 2.0 approved hash function.",
+    "algorithm": "SHA-512",
+    "deadline": "n/a",
+    "locations": [
+     "cmd/keyryx/witness.go:131",
+     "internal/keystore/keystore.go:153",
+     "internal/keystore/keystore.go:391",
+     "internal/keystore/keystore.go:666",
+     "internal/keystore/keystore.go:705",
+     "internal/merkle/merkle.go:21",
+     "internal/merkle/merkle.go:25",
+     "internal/merkle/merkle.go:34",
+     "internal/trailryx/trailryx.go:218",
+     "internal/trailryx/trailryx.go:245",
+     "internal/tsa/tsa.go:88"
+    ],
+    "occurrences": 11,
+    "status": "compliant",
+    "type": "algorithm"
+   },
+   {
+    "action": "Not assessed: qryx could not determine the AES key size, and CNSA 2.0 approves AES only at 256 bits. Check the configured key length where the key is created, at the location listed; AES-128 and AES-192 are not compliant.",
+    "algorithm": "AES",
+    "deadline": "n/a",
+    "locations": [
+     "internal/keystore/keystore.go:395"
+    ],
+    "occurrences": 1,
+    "status": "not-assessed",
+    "type": "algorithm"
+   }
+  ],
+  "root": "keyryx",
+  "standard": "CNSA 2.0",
+  "summary": {
+   "compliant": 1,
+   "issues": 0,
+   "nonCompliant": 2,
+   "notAssessed": 2,
+   "total": 5
+  }
+ },
+ "qryx": {
+  "commit": "da43fae99295b87a4d82b59bc60eca3a3c79cf70",
+  "version": "qryx dev"
+ },
+ "repo": "keyryx",
+ "source": {
+  "commit": "78eb98d6fca7d5008258256b0dba398e45083242",
+  "ref": "origin/main"
+ }
+}

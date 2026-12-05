@@ -1,0 +1,619 @@
+{
+ "cbom": {
+  "bomFormat": "CycloneDX",
+  "components": [
+   {
+    "bom-ref": "crypto:ad4813fb1b8fefad",
+    "cryptoProperties": {
+     "assetType": "related-crypto-material",
+     "relatedCryptoMaterialProperties": {
+      "type": "private-key"
+     }
+    },
+    "evidence": {
+     "occurrences": [
+      {
+       "line": 324,
+       "location": "crates/signing/src/approver.rs"
+      },
+      {
+       "line": 332,
+       "location": "crates/signing/src/approver.rs"
+      },
+      {
+       "line": 458,
+       "location": "crates/signing/src/approver.rs"
+      }
+     ]
+    },
+    "name": "private-key",
+    "properties": [
+     {
+      "name": "qryx:detectors",
+      "value": "hardcoded"
+     },
+     {
+      "name": "qryx:risk",
+      "value": "hardcoded"
+     },
+     {
+      "name": "qryx:severity",
+      "value": "critical"
+     },
+     {
+      "name": "qryx:occurrences",
+      "value": "3"
+     },
+     {
+      "name": "qryx:reason",
+      "value": "private key material embedded in source/config"
+     }
+    ],
+    "type": "cryptographic-asset"
+   },
+   {
+    "bom-ref": "crypto:24f7f44af7534d4c",
+    "cryptoProperties": {
+     "algorithmProperties": {
+      "primitive": "key-agree"
+     },
+     "assetType": "algorithm"
+    },
+    "evidence": {
+     "occurrences": [
+      {
+       "line": 30,
+       "location": "crates/signing/src/preview.rs"
+      }
+     ]
+    },
+    "name": "ECDH",
+    "properties": [
+     {
+      "name": "qryx:detectors",
+      "value": "rust"
+     },
+     {
+      "name": "qryx:risk",
+      "value": "quantum-vulnerable"
+     },
+     {
+      "name": "qryx:severity",
+      "value": "high"
+     },
+     {
+      "name": "qryx:occurrences",
+      "value": "1"
+     },
+     {
+      "name": "qryx:reason",
+      "value": "ECDH is quantum-vulnerable (Shor); migrate to ML-KEM"
+     }
+    ],
+    "type": "cryptographic-asset"
+   },
+   {
+    "bom-ref": "crypto:e9d4a42568392b85",
+    "cryptoProperties": {
+     "algorithmProperties": {
+      "primitive": "signature"
+     },
+     "assetType": "algorithm"
+    },
+    "evidence": {
+     "occurrences": [
+      {
+       "line": 14,
+       "location": "crates/signing/src/approver.rs"
+      },
+      {
+       "line": 22,
+       "location": "crates/signing/src/es256.rs"
+      }
+     ]
+    },
+    "name": "ECDSA",
+    "properties": [
+     {
+      "name": "qryx:detectors",
+      "value": "rust"
+     },
+     {
+      "name": "qryx:risk",
+      "value": "quantum-vulnerable"
+     },
+     {
+      "name": "qryx:severity",
+      "value": "high"
+     },
+     {
+      "name": "qryx:occurrences",
+      "value": "2"
+     },
+     {
+      "name": "qryx:reason",
+      "value": "ECDSA is quantum-vulnerable (Shor); migrate to ML-DSA"
+     }
+    ],
+    "type": "cryptographic-asset"
+   },
+   {
+    "bom-ref": "crypto:883a8dd81c70b37f",
+    "evidence": {
+     "occurrences": [
+      {
+       "line": 74,
+       "location": "crates/web/Cargo.toml"
+      }
+     ]
+    },
+    "name": "openssl",
+    "properties": [
+     {
+      "name": "qryx:detectors",
+      "value": "deps"
+     },
+     {
+      "name": "qryx:risk",
+      "value": "none"
+     },
+     {
+      "name": "qryx:severity",
+      "value": "info"
+     },
+     {
+      "name": "qryx:occurrences",
+      "value": "1"
+     },
+     {
+      "name": "qryx:reason",
+      "value": "cryptography library declared in a dependency manifest; the manifest does not say which primitives the code uses"
+     }
+    ],
+    "type": "library"
+   },
+   {
+    "bom-ref": "crypto:5957bccdc40e7cec",
+    "cryptoProperties": {
+     "algorithmProperties": {
+      "primitive": "stream-cipher"
+     },
+     "assetType": "algorithm"
+    },
+    "evidence": {
+     "occurrences": [
+      {
+       "line": 28,
+       "location": "crates/signing/src/preview.rs"
+      }
+     ]
+    },
+    "name": "ChaCha20",
+    "properties": [
+     {
+      "name": "qryx:detectors",
+      "value": "rust"
+     },
+     {
+      "name": "qryx:risk",
+      "value": "none"
+     },
+     {
+      "name": "qryx:severity",
+      "value": "none"
+     },
+     {
+      "name": "qryx:occurrences",
+      "value": "1"
+     }
+    ],
+    "type": "cryptographic-asset"
+   },
+   {
+    "bom-ref": "crypto:60586f6cf18eac17",
+    "cryptoProperties": {
+     "algorithmProperties": {
+      "primitive": "mac"
+     },
+     "assetType": "algorithm"
+    },
+    "evidence": {
+     "occurrences": [
+      {
+       "line": 36,
+       "location": "crates/api/src/money/closure.rs"
+      }
+     ]
+    },
+    "name": "HMAC",
+    "properties": [
+     {
+      "name": "qryx:detectors",
+      "value": "rust"
+     },
+     {
+      "name": "qryx:risk",
+      "value": "none"
+     },
+     {
+      "name": "qryx:severity",
+      "value": "none"
+     },
+     {
+      "name": "qryx:occurrences",
+      "value": "1"
+     }
+    ],
+    "type": "cryptographic-asset"
+   },
+   {
+    "bom-ref": "crypto:1ac5c5aa24523bfa",
+    "cryptoProperties": {
+     "algorithmProperties": {
+      "primitive": "signature"
+     },
+     "assetType": "algorithm"
+    },
+    "evidence": {
+     "occurrences": [
+      {
+       "line": 31,
+       "location": "crates/signing/src/mldsa.rs"
+      }
+     ]
+    },
+    "name": "ML-DSA-44",
+    "properties": [
+     {
+      "name": "qryx:detectors",
+      "value": "rust"
+     },
+     {
+      "name": "qryx:risk",
+      "value": "none"
+     },
+     {
+      "name": "qryx:severity",
+      "value": "none"
+     },
+     {
+      "name": "qryx:occurrences",
+      "value": "1"
+     }
+    ],
+    "type": "cryptographic-asset"
+   },
+   {
+    "bom-ref": "crypto:6ccea1dfa762b234",
+    "cryptoProperties": {
+     "algorithmProperties": {
+      "primitive": "signature"
+     },
+     "assetType": "algorithm"
+    },
+    "evidence": {
+     "occurrences": [
+      {
+       "line": 31,
+       "location": "crates/signing/src/mldsa.rs"
+      }
+     ]
+    },
+    "name": "ML-DSA-65",
+    "properties": [
+     {
+      "name": "qryx:detectors",
+      "value": "rust"
+     },
+     {
+      "name": "qryx:risk",
+      "value": "none"
+     },
+     {
+      "name": "qryx:severity",
+      "value": "none"
+     },
+     {
+      "name": "qryx:occurrences",
+      "value": "1"
+     }
+    ],
+    "type": "cryptographic-asset"
+   },
+   {
+    "bom-ref": "crypto:a3f2e4a2ad42ca6f",
+    "cryptoProperties": {
+     "algorithmProperties": {
+      "primitive": "signature"
+     },
+     "assetType": "algorithm"
+    },
+    "evidence": {
+     "occurrences": [
+      {
+       "line": 31,
+       "location": "crates/signing/src/mldsa.rs"
+      }
+     ]
+    },
+    "name": "ML-DSA-87",
+    "properties": [
+     {
+      "name": "qryx:detectors",
+      "value": "rust"
+     },
+     {
+      "name": "qryx:risk",
+      "value": "none"
+     },
+     {
+      "name": "qryx:severity",
+      "value": "none"
+     },
+     {
+      "name": "qryx:occurrences",
+      "value": "1"
+     }
+    ],
+    "type": "cryptographic-asset"
+   },
+   {
+    "bom-ref": "crypto:bce3982c294ce402",
+    "cryptoProperties": {
+     "algorithmProperties": {
+      "primitive": "hash"
+     },
+     "assetType": "algorithm"
+    },
+    "evidence": {
+     "occurrences": [
+      {
+       "line": 53,
+       "location": "crates/api/src/case/mod.rs"
+      },
+      {
+       "line": 84,
+       "location": "crates/api/src/evidence/commands.rs"
+      },
+      {
+       "line": 37,
+       "location": "crates/api/src/money/closure.rs"
+      },
+      {
+       "line": 211,
+       "location": "crates/api/src/notifications/mod.rs"
+      },
+      {
+       "line": 13,
+       "location": "crates/api/src/policy/standing_grant.rs"
+      },
+      {
+       "line": 323,
+       "location": "crates/api/src/record/mod.rs"
+      },
+      {
+       "line": 518,
+       "location": "crates/api/src/record/tests.rs"
+      },
+      {
+       "line": 47,
+       "location": "crates/api/src/seal/mod.rs"
+      },
+      {
+       "line": 295,
+       "location": "crates/core/src/command.rs"
+      },
+      {
+       "line": 36,
+       "location": "crates/core/src/evidence.rs"
+      },
+      {
+       "line": 1311,
+       "location": "crates/core/src/store.rs"
+      },
+      {
+       "line": 15,
+       "location": "crates/signing/src/approver.rs"
+      },
+      {
+       "line": 24,
+       "location": "crates/signing/src/es256.rs"
+      },
+      {
+       "line": 32,
+       "location": "crates/signing/src/preview.rs"
+      },
+      {
+       "line": 47,
+       "location": "crates/web/src/webauthn.rs"
+      }
+     ]
+    },
+    "name": "SHA-256",
+    "properties": [
+     {
+      "name": "qryx:detectors",
+      "value": "rust"
+     },
+     {
+      "name": "qryx:risk",
+      "value": "none"
+     },
+     {
+      "name": "qryx:severity",
+      "value": "none"
+     },
+     {
+      "name": "qryx:occurrences",
+      "value": "15"
+     }
+    ],
+    "type": "cryptographic-asset"
+   }
+  ],
+  "metadata": {
+   "component": {
+    "name": "genaryx",
+    "type": "application"
+   },
+   "tools": [
+    {
+     "name": "qryx",
+     "vendor": "qryx",
+     "version": "dev"
+    }
+   ]
+  },
+  "specVersion": "1.6",
+  "version": 1
+ },
+ "cnsa": {
+  "assets": [
+   {
+    "action": "Private key material in source/config; rotate and remove.",
+    "algorithm": "private-key",
+    "deadline": "immediate",
+    "locations": [
+     "crates/signing/src/approver.rs:324",
+     "crates/signing/src/approver.rs:332",
+     "crates/signing/src/approver.rs:458"
+    ],
+    "occurrences": 3,
+    "status": "issue",
+    "type": "key"
+   },
+   {
+    "action": "Migrate to ML-DSA (FIPS 204) for digital signatures per CNSA 2.0 \u00a73.2.",
+    "algorithm": "ECDSA",
+    "deadline": "2030",
+    "locations": [
+     "crates/signing/src/approver.rs:14",
+     "crates/signing/src/es256.rs:22"
+    ],
+    "occurrences": 2,
+    "status": "non-compliant",
+    "type": "algorithm"
+   },
+   {
+    "action": "Migrate to ML-KEM (FIPS 203) for key exchange per CNSA 2.0 \u00a73.1.",
+    "algorithm": "ECDH",
+    "deadline": "2030",
+    "locations": [
+     "crates/signing/src/preview.rs:30"
+    ],
+    "occurrences": 1,
+    "status": "non-compliant",
+    "type": "algorithm"
+   },
+   {
+    "action": "ML-DSA-44 is post-quantum, below the CNSA 2.0 level: CNSA 2.0 approves ML-DSA-87 only. Move to ML-DSA-87 where CNSA 2.0 is required.",
+    "algorithm": "ML-DSA-44",
+    "deadline": "2030",
+    "locations": [
+     "crates/signing/src/mldsa.rs:31"
+    ],
+    "occurrences": 1,
+    "status": "non-compliant",
+    "type": "algorithm"
+   },
+   {
+    "action": "ML-DSA-65 is post-quantum, below the CNSA 2.0 level: CNSA 2.0 approves ML-DSA-87 only. Move to ML-DSA-87 where CNSA 2.0 is required.",
+    "algorithm": "ML-DSA-65",
+    "deadline": "2030",
+    "locations": [
+     "crates/signing/src/mldsa.rs:31"
+    ],
+    "occurrences": 1,
+    "status": "non-compliant",
+    "type": "algorithm"
+   },
+   {
+    "action": "Not assessed: qryx has no CNSA 2.0 rule for SHA-256. It is neither approved nor rejected here; grade it by hand before relying on the score.",
+    "algorithm": "SHA-256",
+    "deadline": "n/a",
+    "locations": [
+     "crates/api/src/case/mod.rs:53",
+     "crates/api/src/evidence/commands.rs:84",
+     "crates/api/src/money/closure.rs:37",
+     "crates/api/src/notifications/mod.rs:211",
+     "crates/api/src/policy/standing_grant.rs:13",
+     "crates/api/src/record/mod.rs:323",
+     "crates/api/src/record/tests.rs:518",
+     "crates/api/src/seal/mod.rs:47",
+     "crates/core/src/command.rs:295",
+     "crates/core/src/evidence.rs:36",
+     "crates/core/src/store.rs:1311",
+     "crates/signing/src/approver.rs:15",
+     "crates/signing/src/es256.rs:24",
+     "crates/signing/src/preview.rs:32",
+     "crates/web/src/webauthn.rs:47"
+    ],
+    "occurrences": 15,
+    "status": "not-assessed",
+    "type": "algorithm"
+   },
+   {
+    "action": "Not assessed: qryx has no CNSA 2.0 rule for openssl. It is neither approved nor rejected here; grade it by hand before relying on the score.",
+    "algorithm": "openssl",
+    "deadline": "n/a",
+    "locations": [
+     "crates/web/Cargo.toml:74"
+    ],
+    "occurrences": 1,
+    "status": "not-assessed",
+    "type": "library"
+   },
+   {
+    "action": "Not assessed: qryx has no CNSA 2.0 rule for ChaCha20. It is neither approved nor rejected here; grade it by hand before relying on the score.",
+    "algorithm": "ChaCha20",
+    "deadline": "n/a",
+    "locations": [
+     "crates/signing/src/preview.rs:28"
+    ],
+    "occurrences": 1,
+    "status": "not-assessed",
+    "type": "algorithm"
+   },
+   {
+    "action": "Not assessed: qryx has no CNSA 2.0 rule for HMAC. It is neither approved nor rejected here; grade it by hand before relying on the score.",
+    "algorithm": "HMAC",
+    "deadline": "n/a",
+    "locations": [
+     "crates/api/src/money/closure.rs:36"
+    ],
+    "occurrences": 1,
+    "status": "not-assessed",
+    "type": "algorithm"
+   },
+   {
+    "action": "ML-DSA-87 (FIPS 204) is the CNSA 2.0 approved signature algorithm.",
+    "algorithm": "ML-DSA-87",
+    "deadline": "n/a",
+    "locations": [
+     "crates/signing/src/mldsa.rs:31"
+    ],
+    "occurrences": 1,
+    "status": "compliant",
+    "type": "algorithm"
+   }
+  ],
+  "root": "genaryx",
+  "standard": "CNSA 2.0",
+  "summary": {
+   "compliant": 1,
+   "issues": 1,
+   "nonCompliant": 4,
+   "notAssessed": 4,
+   "total": 10
+  }
+ },
+ "qryx": {
+  "commit": "da43fae99295b87a4d82b59bc60eca3a3c79cf70",
+  "version": "qryx dev"
+ },
+ "repo": "genaryx",
+ "source": {
+  "commit": "e4581991dab7292a14d3e072c7255fe1f93b3516",
+  "ref": "origin/main"
+ }
+}

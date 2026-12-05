@@ -1,0 +1,236 @@
+{
+ "cbom": {
+  "bomFormat": "CycloneDX",
+  "components": [
+   {
+    "bom-ref": "crypto:e9d4a42568392b85",
+    "cryptoProperties": {
+     "algorithmProperties": {
+      "primitive": "signature"
+     },
+     "assetType": "algorithm"
+    },
+    "evidence": {
+     "occurrences": [
+      {
+       "line": 46,
+       "location": "cmd/netryx/tlsport.go"
+      }
+     ]
+    },
+    "name": "ECDSA",
+    "properties": [
+     {
+      "name": "qryx:detectors",
+      "value": "goast"
+     },
+     {
+      "name": "qryx:risk",
+      "value": "quantum-vulnerable"
+     },
+     {
+      "name": "qryx:severity",
+      "value": "high"
+     },
+     {
+      "name": "qryx:occurrences",
+      "value": "1"
+     },
+     {
+      "name": "qryx:reason",
+      "value": "ECDSA is quantum-vulnerable (Shor); migrate to ML-DSA"
+     }
+    ],
+    "type": "cryptographic-asset"
+   },
+   {
+    "bom-ref": "crypto:7d93be4ae6f09f3c",
+    "cryptoProperties": {
+     "assetType": "protocol",
+     "protocolProperties": {
+      "type": "tls"
+     }
+    },
+    "evidence": {
+     "occurrences": [
+      {
+       "line": 1937,
+       "location": "cmd/netryx/console.go"
+      }
+     ]
+    },
+    "name": "TLS 1.2",
+    "properties": [
+     {
+      "name": "qryx:detectors",
+      "value": "tlsconfig"
+     },
+     {
+      "name": "qryx:risk",
+      "value": "misconfig"
+     },
+     {
+      "name": "qryx:severity",
+      "value": "low"
+     },
+     {
+      "name": "qryx:occurrences",
+      "value": "1"
+     },
+     {
+      "name": "qryx:reason",
+      "value": "a TLS 1.2 minimum allows a classical key exchange downgrade: the post-quantum hybrid groups exist only in TLS 1.3"
+     }
+    ],
+    "type": "cryptographic-asset"
+   },
+   {
+    "bom-ref": "crypto:bce3982c294ce402",
+    "cryptoProperties": {
+     "algorithmProperties": {
+      "primitive": "hash"
+     },
+     "assetType": "algorithm"
+    },
+    "evidence": {
+     "occurrences": [
+      {
+       "line": 142,
+       "location": "internal/auth/auth.go"
+      },
+      {
+       "line": 590,
+       "location": "internal/auth/auth.go"
+      },
+      {
+       "line": 591,
+       "location": "internal/auth/auth.go"
+      },
+      {
+       "line": 82,
+       "location": "internal/handoff/handoff.go"
+      },
+      {
+       "line": 35,
+       "location": "internal/packfile/packfile.go"
+      },
+      {
+       "line": 92,
+       "location": "internal/packfile/packfile.go"
+      },
+      {
+       "line": 123,
+       "location": "internal/packfile/packfile.go"
+      },
+      {
+       "line": 728,
+       "location": "internal/rules/engine.go"
+      },
+      {
+       "line": 732,
+       "location": "internal/rules/engine.go"
+      }
+     ]
+    },
+    "name": "SHA-256",
+    "properties": [
+     {
+      "name": "qryx:detectors",
+      "value": "goast"
+     },
+     {
+      "name": "qryx:risk",
+      "value": "none"
+     },
+     {
+      "name": "qryx:severity",
+      "value": "none"
+     },
+     {
+      "name": "qryx:occurrences",
+      "value": "9"
+     }
+    ],
+    "type": "cryptographic-asset"
+   }
+  ],
+  "metadata": {
+   "component": {
+    "name": "netryx",
+    "type": "application"
+   },
+   "tools": [
+    {
+     "name": "qryx",
+     "vendor": "qryx",
+     "version": "dev"
+    }
+   ]
+  },
+  "specVersion": "1.6",
+  "version": 1
+ },
+ "cnsa": {
+  "assets": [
+   {
+    "action": "TLS misconfiguration; enforce TLS 1.3 per CNSA 2.0.",
+    "algorithm": "TLS 1.2",
+    "deadline": "immediate",
+    "locations": [
+     "cmd/netryx/console.go:1937"
+    ],
+    "occurrences": 1,
+    "status": "issue",
+    "type": "protocol"
+   },
+   {
+    "action": "Migrate to ML-DSA (FIPS 204) for digital signatures per CNSA 2.0 \u00a73.2.",
+    "algorithm": "ECDSA",
+    "deadline": "2030",
+    "locations": [
+     "cmd/netryx/tlsport.go:46"
+    ],
+    "occurrences": 1,
+    "status": "non-compliant",
+    "type": "algorithm"
+   },
+   {
+    "action": "Not assessed: qryx has no CNSA 2.0 rule for SHA-256. It is neither approved nor rejected here; grade it by hand before relying on the score.",
+    "algorithm": "SHA-256",
+    "deadline": "n/a",
+    "locations": [
+     "internal/auth/auth.go:142",
+     "internal/auth/auth.go:590",
+     "internal/auth/auth.go:591",
+     "internal/handoff/handoff.go:82",
+     "internal/packfile/packfile.go:35",
+     "internal/packfile/packfile.go:92",
+     "internal/packfile/packfile.go:123",
+     "internal/rules/engine.go:728",
+     "internal/rules/engine.go:732"
+    ],
+    "occurrences": 9,
+    "status": "not-assessed",
+    "type": "algorithm"
+   }
+  ],
+  "root": "netryx",
+  "standard": "CNSA 2.0",
+  "summary": {
+   "compliant": 0,
+   "issues": 1,
+   "nonCompliant": 1,
+   "notAssessed": 1,
+   "total": 3
+  }
+ },
+ "qryx": {
+  "commit": "da43fae99295b87a4d82b59bc60eca3a3c79cf70",
+  "version": "qryx dev"
+ },
+ "repo": "netryx",
+ "source": {
+  "commit": "a2d3ce6bc70893ad6b3998fc902d7e462ee15f5b",
+  "ref": "origin/main"
+ }
+}
