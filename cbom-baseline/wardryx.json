@@ -1,0 +1,331 @@
+{
+ "cbom": {
+  "bomFormat": "CycloneDX",
+  "components": [
+   {
+    "bom-ref": "crypto:24f7f44af7534d4c",
+    "cryptoProperties": {
+     "algorithmProperties": {
+      "primitive": "key-agree"
+     },
+     "assetType": "algorithm"
+    },
+    "evidence": {
+     "occurrences": [
+      {
+       "line": 51,
+       "location": "internal/previewseal/previewseal.go"
+      }
+     ]
+    },
+    "name": "ECDH",
+    "properties": [
+     {
+      "name": "qryx:detectors",
+      "value": "goast"
+     },
+     {
+      "name": "qryx:risk",
+      "value": "quantum-vulnerable"
+     },
+     {
+      "name": "qryx:severity",
+      "value": "high"
+     },
+     {
+      "name": "qryx:occurrences",
+      "value": "1"
+     },
+     {
+      "name": "qryx:reason",
+      "value": "ECDH is quantum-vulnerable (Shor); migrate to ML-KEM"
+     }
+    ],
+    "type": "cryptographic-asset"
+   },
+   {
+    "bom-ref": "crypto:e9d4a42568392b85",
+    "cryptoProperties": {
+     "algorithmProperties": {
+      "primitive": "signature"
+     },
+     "assetType": "algorithm"
+    },
+    "evidence": {
+     "occurrences": [
+      {
+       "line": 51,
+       "location": "internal/approval/keys.go"
+      },
+      {
+       "line": 116,
+       "location": "internal/approval/v3.go"
+      },
+      {
+       "line": 185,
+       "location": "internal/keyryx/keyryx.go"
+      },
+      {
+       "line": 190,
+       "location": "internal/keyryx/keyryx.go"
+      },
+      {
+       "line": 212,
+       "location": "internal/keyryx/keyryx.go"
+      },
+      {
+       "line": 243,
+       "location": "internal/keyryx/keyryx.go"
+      },
+      {
+       "line": 258,
+       "location": "internal/keyryx/keyryx.go"
+      },
+      {
+       "line": 282,
+       "location": "internal/keyryx/keyryx.go"
+      },
+      {
+       "line": 289,
+       "location": "internal/keyryx/keyryx.go"
+      },
+      {
+       "line": 299,
+       "location": "internal/keyryx/keyryx.go"
+      }
+     ]
+    },
+    "name": "ECDSA",
+    "properties": [
+     {
+      "name": "qryx:detectors",
+      "value": "goast"
+     },
+     {
+      "name": "qryx:risk",
+      "value": "quantum-vulnerable"
+     },
+     {
+      "name": "qryx:severity",
+      "value": "high"
+     },
+     {
+      "name": "qryx:occurrences",
+      "value": "10"
+     },
+     {
+      "name": "qryx:reason",
+      "value": "ECDSA is quantum-vulnerable (Shor); migrate to ML-DSA"
+     }
+    ],
+    "type": "cryptographic-asset"
+   },
+   {
+    "bom-ref": "crypto:bce3982c294ce402",
+    "cryptoProperties": {
+     "algorithmProperties": {
+      "primitive": "hash"
+     },
+     "assetType": "algorithm"
+    },
+    "evidence": {
+     "occurrences": [
+      {
+       "line": 478,
+       "location": "internal/agenttoken/verifier.go"
+      },
+      {
+       "line": 560,
+       "location": "internal/agenttoken/verifier.go"
+      },
+      {
+       "line": 123,
+       "location": "internal/api/auth.go"
+      },
+      {
+       "line": 171,
+       "location": "internal/approval/approval.go"
+      },
+      {
+       "line": 192,
+       "location": "internal/approval/approval.go"
+      },
+      {
+       "line": 200,
+       "location": "internal/approval/approval.go"
+      },
+      {
+       "line": 399,
+       "location": "internal/approval/approval.go"
+      },
+      {
+       "line": 437,
+       "location": "internal/approval/approval.go"
+      },
+      {
+       "line": 513,
+       "location": "internal/approval/approval.go"
+      },
+      {
+       "line": 115,
+       "location": "internal/approval/v3.go"
+      },
+      {
+       "line": 306,
+       "location": "internal/keyryx/keyryx.go"
+      },
+      {
+       "line": 156,
+       "location": "internal/otel/otel.go"
+      },
+      {
+       "line": 165,
+       "location": "internal/otel/otel.go"
+      },
+      {
+       "line": 1146,
+       "location": "internal/policy/policy.go"
+      },
+      {
+       "line": 206,
+       "location": "internal/preview/preview.go"
+      },
+      {
+       "line": 430,
+       "location": "internal/preview/preview.go"
+      },
+      {
+       "line": 371,
+       "location": "internal/preview/rules.go"
+      },
+      {
+       "line": 156,
+       "location": "internal/sloburn/sloburn.go"
+      },
+      {
+       "line": 306,
+       "location": "internal/sloburn/sloburn.go"
+      }
+     ]
+    },
+    "name": "SHA-256",
+    "properties": [
+     {
+      "name": "qryx:detectors",
+      "value": "goast"
+     },
+     {
+      "name": "qryx:risk",
+      "value": "none"
+     },
+     {
+      "name": "qryx:severity",
+      "value": "none"
+     },
+     {
+      "name": "qryx:occurrences",
+      "value": "19"
+     }
+    ],
+    "type": "cryptographic-asset"
+   }
+  ],
+  "metadata": {
+   "component": {
+    "name": "wardryx",
+    "type": "application"
+   },
+   "tools": [
+    {
+     "name": "qryx",
+     "vendor": "qryx",
+     "version": "dev"
+    }
+   ]
+  },
+  "specVersion": "1.6",
+  "version": 1
+ },
+ "cnsa": {
+  "assets": [
+   {
+    "action": "Migrate to ML-DSA (FIPS 204) for digital signatures per CNSA 2.0 \u00a73.2.",
+    "algorithm": "ECDSA",
+    "deadline": "2030",
+    "locations": [
+     "internal/approval/keys.go:51",
+     "internal/approval/v3.go:116",
+     "internal/keyryx/keyryx.go:185",
+     "internal/keyryx/keyryx.go:190",
+     "internal/keyryx/keyryx.go:212",
+     "internal/keyryx/keyryx.go:243",
+     "internal/keyryx/keyryx.go:258",
+     "internal/keyryx/keyryx.go:282",
+     "internal/keyryx/keyryx.go:289",
+     "internal/keyryx/keyryx.go:299"
+    ],
+    "occurrences": 10,
+    "status": "non-compliant",
+    "type": "algorithm"
+   },
+   {
+    "action": "Migrate to ML-KEM (FIPS 203) for key exchange per CNSA 2.0 \u00a73.1.",
+    "algorithm": "ECDH",
+    "deadline": "2030",
+    "locations": [
+     "internal/previewseal/previewseal.go:51"
+    ],
+    "occurrences": 1,
+    "status": "non-compliant",
+    "type": "algorithm"
+   },
+   {
+    "action": "Not assessed: qryx has no CNSA 2.0 rule for SHA-256. It is neither approved nor rejected here; grade it by hand before relying on the score.",
+    "algorithm": "SHA-256",
+    "deadline": "n/a",
+    "locations": [
+     "internal/agenttoken/verifier.go:478",
+     "internal/agenttoken/verifier.go:560",
+     "internal/api/auth.go:123",
+     "internal/approval/approval.go:171",
+     "internal/approval/approval.go:192",
+     "internal/approval/approval.go:200",
+     "internal/approval/approval.go:399",
+     "internal/approval/approval.go:437",
+     "internal/approval/approval.go:513",
+     "internal/approval/v3.go:115",
+     "internal/keyryx/keyryx.go:306",
+     "internal/otel/otel.go:156",
+     "internal/otel/otel.go:165",
+     "internal/policy/policy.go:1146",
+     "internal/preview/preview.go:206",
+     "internal/preview/preview.go:430",
+     "internal/preview/rules.go:371",
+     "internal/sloburn/sloburn.go:156",
+     "internal/sloburn/sloburn.go:306"
+    ],
+    "occurrences": 19,
+    "status": "not-assessed",
+    "type": "algorithm"
+   }
+  ],
+  "root": "wardryx",
+  "standard": "CNSA 2.0",
+  "summary": {
+   "compliant": 0,
+   "issues": 0,
+   "nonCompliant": 2,
+   "notAssessed": 1,
+   "total": 3
+  }
+ },
+ "qryx": {
+  "commit": "da43fae99295b87a4d82b59bc60eca3a3c79cf70",
+  "version": "qryx dev"
+ },
+ "repo": "wardryx",
+ "source": {
+  "commit": "cb4398fdf7d54adde4e551337862bd22174f9ecb",
+  "ref": "origin/main"
+ }
+}

@@ -1,0 +1,145 @@
+{
+ "cbom": {
+  "bomFormat": "CycloneDX",
+  "components": [
+   {
+    "bom-ref": "crypto:bce3982c294ce402",
+    "cryptoProperties": {
+     "algorithmProperties": {
+      "primitive": "hash"
+     },
+     "assetType": "algorithm"
+    },
+    "evidence": {
+     "occurrences": [
+      {
+       "line": 24,
+       "location": "internal/backend/stub.go"
+      },
+      {
+       "line": 234,
+       "location": "internal/template/template.go"
+      }
+     ]
+    },
+    "name": "SHA-256",
+    "properties": [
+     {
+      "name": "qryx:detectors",
+      "value": "goast"
+     },
+     {
+      "name": "qryx:risk",
+      "value": "none"
+     },
+     {
+      "name": "qryx:severity",
+      "value": "none"
+     },
+     {
+      "name": "qryx:occurrences",
+      "value": "2"
+     }
+    ],
+    "type": "cryptographic-asset"
+   },
+   {
+    "bom-ref": "crypto:38598a4f4ca525ee",
+    "cryptoProperties": {
+     "algorithmProperties": {
+      "primitive": "hash"
+     },
+     "assetType": "algorithm"
+    },
+    "evidence": {
+     "occurrences": [
+      {
+       "line": 355,
+       "location": "internal/template/template.go"
+      }
+     ]
+    },
+    "name": "SHA-512",
+    "properties": [
+     {
+      "name": "qryx:detectors",
+      "value": "goast"
+     },
+     {
+      "name": "qryx:risk",
+      "value": "none"
+     },
+     {
+      "name": "qryx:severity",
+      "value": "none"
+     },
+     {
+      "name": "qryx:occurrences",
+      "value": "1"
+     }
+    ],
+    "type": "cryptographic-asset"
+   }
+  ],
+  "metadata": {
+   "component": {
+    "name": "typryx",
+    "type": "application"
+   },
+   "tools": [
+    {
+     "name": "qryx",
+     "vendor": "qryx",
+     "version": "dev"
+    }
+   ]
+  },
+  "specVersion": "1.6",
+  "version": 1
+ },
+ "cnsa": {
+  "assets": [
+   {
+    "action": "Not assessed: qryx has no CNSA 2.0 rule for SHA-256. It is neither approved nor rejected here; grade it by hand before relying on the score.",
+    "algorithm": "SHA-256",
+    "deadline": "n/a",
+    "locations": [
+     "internal/backend/stub.go:24",
+     "internal/template/template.go:234"
+    ],
+    "occurrences": 2,
+    "status": "not-assessed",
+    "type": "algorithm"
+   },
+   {
+    "action": "SHA-384/512 is the CNSA 2.0 approved hash function.",
+    "algorithm": "SHA-512",
+    "deadline": "n/a",
+    "locations": [
+     "internal/template/template.go:355"
+    ],
+    "occurrences": 1,
+    "status": "compliant",
+    "type": "algorithm"
+   }
+  ],
+  "root": "typryx",
+  "standard": "CNSA 2.0",
+  "summary": {
+   "compliant": 1,
+   "issues": 0,
+   "nonCompliant": 0,
+   "notAssessed": 1,
+   "total": 2
+  }
+ },
+ "qryx": {
+  "commit": "da43fae99295b87a4d82b59bc60eca3a3c79cf70",
+  "version": "qryx dev"
+ },
+ "repo": "typryx",
+ "source": {
+  "commit": "4f292e95ecd5135f940f3c3abc79989a9395b453",
+  "ref": "origin/main"
+ }
+}

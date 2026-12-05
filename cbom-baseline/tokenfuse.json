@@ -1,0 +1,395 @@
+{
+ "cbom": {
+  "bomFormat": "CycloneDX",
+  "components": [
+   {
+    "bom-ref": "crypto:e9d4a42568392b85",
+    "cryptoProperties": {
+     "algorithmProperties": {
+      "primitive": "signature"
+     },
+     "assetType": "algorithm"
+    },
+    "evidence": {
+     "occurrences": [
+      {
+       "line": 11,
+       "location": "crates/cloud/src/apns.rs"
+      },
+      {
+       "line": 32,
+       "location": "crates/cloud/src/audit_keyryx.rs"
+      },
+      {
+       "line": 3,
+       "location": "crates/cloud/src/audit_keyryx/tests.rs"
+      },
+      {
+       "line": 14,
+       "location": "crates/cloud/src/audit_sign.rs"
+      },
+      {
+       "line": 16,
+       "location": "crates/cloud/src/devices.rs"
+      },
+      {
+       "line": 25,
+       "location": "crates/cloud/src/http.rs"
+      },
+      {
+       "line": 10,
+       "location": "crates/cloud/src/store.rs"
+      },
+      {
+       "line": 14,
+       "location": "crates/delegation/src/testing.rs"
+      },
+      {
+       "line": 41,
+       "location": "crates/gateway/src/checkpoints.rs"
+      },
+      {
+       "line": 6,
+       "location": "crates/gateway/src/checkpoints/tests.rs"
+      },
+      {
+       "line": 241,
+       "location": "sdk/js/test.js"
+      },
+      {
+       "line": 104,
+       "location": "sdk/python/tokenfuse/agent.py"
+      }
+     ]
+    },
+    "name": "ECDSA",
+    "properties": [
+     {
+      "name": "qryx:detectors",
+      "value": "cryptocall,rust"
+     },
+     {
+      "name": "qryx:risk",
+      "value": "quantum-vulnerable"
+     },
+     {
+      "name": "qryx:severity",
+      "value": "high"
+     },
+     {
+      "name": "qryx:occurrences",
+      "value": "12"
+     },
+     {
+      "name": "qryx:reason",
+      "value": "ECDSA is quantum-vulnerable (Shor); migrate to ML-DSA"
+     }
+    ],
+    "type": "cryptographic-asset"
+   },
+   {
+    "bom-ref": "crypto:60586f6cf18eac17",
+    "cryptoProperties": {
+     "algorithmProperties": {
+      "primitive": "mac"
+     },
+     "assetType": "algorithm"
+    },
+    "evidence": {
+     "occurrences": [
+      {
+       "line": 58,
+       "location": "crates/gateway/src/closure.rs"
+      },
+      {
+       "line": 36,
+       "location": "crates/gateway/src/mcpsession.rs"
+      }
+     ]
+    },
+    "name": "HMAC",
+    "properties": [
+     {
+      "name": "qryx:detectors",
+      "value": "rust"
+     },
+     {
+      "name": "qryx:risk",
+      "value": "none"
+     },
+     {
+      "name": "qryx:severity",
+      "value": "none"
+     },
+     {
+      "name": "qryx:occurrences",
+      "value": "2"
+     }
+    ],
+    "type": "cryptographic-asset"
+   },
+   {
+    "bom-ref": "crypto:bce3982c294ce402",
+    "cryptoProperties": {
+     "algorithmProperties": {
+      "primitive": "hash"
+     },
+     "assetType": "algorithm"
+    },
+    "evidence": {
+     "occurrences": [
+      {
+       "line": 18,
+       "location": "crates/cloud/src/devices.rs"
+      },
+      {
+       "line": 27,
+       "location": "crates/cloud/src/http.rs"
+      },
+      {
+       "line": 15,
+       "location": "crates/cloud/src/keys.rs"
+      },
+      {
+       "line": 1315,
+       "location": "crates/core/src/agent_event.rs"
+      },
+      {
+       "line": 23,
+       "location": "crates/core/src/audit.rs"
+      },
+      {
+       "line": 70,
+       "location": "crates/core/src/cache.rs"
+      },
+      {
+       "line": 48,
+       "location": "crates/core/src/checkpoint.rs"
+      },
+      {
+       "line": 52,
+       "location": "crates/core/src/checkpoint/tests.rs"
+      },
+      {
+       "line": 12,
+       "location": "crates/core/src/mcp.rs"
+      },
+      {
+       "line": 54,
+       "location": "crates/dpop/src/lib.rs"
+      },
+      {
+       "line": 7,
+       "location": "crates/gateway/src/checkpoints/tests.rs"
+      },
+      {
+       "line": 49,
+       "location": "crates/gateway/src/clientkeys.rs"
+      },
+      {
+       "line": 60,
+       "location": "crates/gateway/src/closure.rs"
+      },
+      {
+       "line": 24,
+       "location": "crates/gateway/src/declaredscan.rs"
+      },
+      {
+       "line": 37,
+       "location": "crates/gateway/src/mcpsession.rs"
+      },
+      {
+       "line": 36,
+       "location": "crates/gateway/src/refusedkeys.rs"
+      },
+      {
+       "line": 131,
+       "location": "crates/gateway/src/retainedjournal.rs"
+      },
+      {
+       "line": 33,
+       "location": "sdk/js/agent.js"
+      },
+      {
+       "line": 48,
+       "location": "sdk/js/test.js"
+      },
+      {
+       "line": 64,
+       "location": "sdk/python/tokenfuse/agent.py"
+      }
+     ]
+    },
+    "name": "SHA-256",
+    "properties": [
+     {
+      "name": "qryx:detectors",
+      "value": "cryptocall,rust"
+     },
+     {
+      "name": "qryx:risk",
+      "value": "none"
+     },
+     {
+      "name": "qryx:severity",
+      "value": "none"
+     },
+     {
+      "name": "qryx:occurrences",
+      "value": "20"
+     }
+    ],
+    "type": "cryptographic-asset"
+   },
+   {
+    "bom-ref": "crypto:a3fed643e85c5f66",
+    "cryptoProperties": {
+     "algorithmProperties": {
+      "primitive": "hash"
+     },
+     "assetType": "algorithm"
+    },
+    "evidence": {
+     "occurrences": [
+      {
+       "line": 714,
+       "location": "crates/core/src/agent_event.rs"
+      }
+     ]
+    },
+    "name": "SHA-384",
+    "properties": [
+     {
+      "name": "qryx:detectors",
+      "value": "rust"
+     },
+     {
+      "name": "qryx:risk",
+      "value": "none"
+     },
+     {
+      "name": "qryx:severity",
+      "value": "none"
+     },
+     {
+      "name": "qryx:occurrences",
+      "value": "1"
+     }
+    ],
+    "type": "cryptographic-asset"
+   }
+  ],
+  "metadata": {
+   "component": {
+    "name": "tokenfuse",
+    "type": "application"
+   },
+   "tools": [
+    {
+     "name": "qryx",
+     "vendor": "qryx",
+     "version": "dev"
+    }
+   ]
+  },
+  "specVersion": "1.6",
+  "version": 1
+ },
+ "cnsa": {
+  "assets": [
+   {
+    "action": "Migrate to ML-DSA (FIPS 204) for digital signatures per CNSA 2.0 \u00a73.2.",
+    "algorithm": "ECDSA",
+    "deadline": "2030",
+    "locations": [
+     "crates/cloud/src/apns.rs:11",
+     "crates/cloud/src/audit_keyryx.rs:32",
+     "crates/cloud/src/audit_keyryx/tests.rs:3",
+     "crates/cloud/src/audit_sign.rs:14",
+     "crates/cloud/src/devices.rs:16",
+     "crates/cloud/src/http.rs:25",
+     "crates/cloud/src/store.rs:10",
+     "crates/delegation/src/testing.rs:14",
+     "crates/gateway/src/checkpoints.rs:41",
+     "crates/gateway/src/checkpoints/tests.rs:6",
+     "sdk/js/test.js:241",
+     "sdk/python/tokenfuse/agent.py:104"
+    ],
+    "occurrences": 12,
+    "status": "non-compliant",
+    "type": "algorithm"
+   },
+   {
+    "action": "Not assessed: qryx has no CNSA 2.0 rule for SHA-256. It is neither approved nor rejected here; grade it by hand before relying on the score.",
+    "algorithm": "SHA-256",
+    "deadline": "n/a",
+    "locations": [
+     "crates/cloud/src/devices.rs:18",
+     "crates/cloud/src/http.rs:27",
+     "crates/cloud/src/keys.rs:15",
+     "crates/core/src/agent_event.rs:1315",
+     "crates/core/src/audit.rs:23",
+     "crates/core/src/cache.rs:70",
+     "crates/core/src/checkpoint.rs:48",
+     "crates/core/src/checkpoint/tests.rs:52",
+     "crates/core/src/mcp.rs:12",
+     "crates/dpop/src/lib.rs:54",
+     "crates/gateway/src/checkpoints/tests.rs:7",
+     "crates/gateway/src/clientkeys.rs:49",
+     "crates/gateway/src/closure.rs:60",
+     "crates/gateway/src/declaredscan.rs:24",
+     "crates/gateway/src/mcpsession.rs:37",
+     "crates/gateway/src/refusedkeys.rs:36",
+     "crates/gateway/src/retainedjournal.rs:131",
+     "sdk/js/agent.js:33",
+     "sdk/js/test.js:48",
+     "sdk/python/tokenfuse/agent.py:64"
+    ],
+    "occurrences": 20,
+    "status": "not-assessed",
+    "type": "algorithm"
+   },
+   {
+    "action": "Not assessed: qryx has no CNSA 2.0 rule for HMAC. It is neither approved nor rejected here; grade it by hand before relying on the score.",
+    "algorithm": "HMAC",
+    "deadline": "n/a",
+    "locations": [
+     "crates/gateway/src/closure.rs:58",
+     "crates/gateway/src/mcpsession.rs:36"
+    ],
+    "occurrences": 2,
+    "status": "not-assessed",
+    "type": "algorithm"
+   },
+   {
+    "action": "SHA-384/512 is the CNSA 2.0 approved hash function.",
+    "algorithm": "SHA-384",
+    "deadline": "n/a",
+    "locations": [
+     "crates/core/src/agent_event.rs:714"
+    ],
+    "occurrences": 1,
+    "status": "compliant",
+    "type": "algorithm"
+   }
+  ],
+  "root": "tokenfuse",
+  "standard": "CNSA 2.0",
+  "summary": {
+   "compliant": 1,
+   "issues": 0,
+   "nonCompliant": 1,
+   "notAssessed": 2,
+   "total": 4
+  }
+ },
+ "qryx": {
+  "commit": "da43fae99295b87a4d82b59bc60eca3a3c79cf70",
+  "version": "qryx dev"
+ },
+ "repo": "tokenfuse",
+ "source": {
+  "commit": "44b06840a877ea78da0d258a4a8d82486ef57245",
+  "ref": "origin/main"
+ }
+}

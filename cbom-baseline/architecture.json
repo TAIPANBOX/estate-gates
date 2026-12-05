@@ -1,0 +1,97 @@
+{
+ "cbom": {
+  "bomFormat": "CycloneDX",
+  "components": [
+   {
+    "bom-ref": "crypto:bce3982c294ce402",
+    "cryptoProperties": {
+     "algorithmProperties": {
+      "primitive": "hash"
+     },
+     "assetType": "algorithm"
+    },
+    "evidence": {
+     "occurrences": [
+      {
+       "line": 560,
+       "location": "cmd/archguard/app.go"
+      },
+      {
+       "line": 297,
+       "location": "internal/state/state.go"
+      }
+     ]
+    },
+    "name": "SHA-256",
+    "properties": [
+     {
+      "name": "qryx:detectors",
+      "value": "goast"
+     },
+     {
+      "name": "qryx:risk",
+      "value": "none"
+     },
+     {
+      "name": "qryx:severity",
+      "value": "none"
+     },
+     {
+      "name": "qryx:occurrences",
+      "value": "2"
+     }
+    ],
+    "type": "cryptographic-asset"
+   }
+  ],
+  "metadata": {
+   "component": {
+    "name": "architecture",
+    "type": "application"
+   },
+   "tools": [
+    {
+     "name": "qryx",
+     "vendor": "qryx",
+     "version": "dev"
+    }
+   ]
+  },
+  "specVersion": "1.6",
+  "version": 1
+ },
+ "cnsa": {
+  "assets": [
+   {
+    "action": "Not assessed: qryx has no CNSA 2.0 rule for SHA-256. It is neither approved nor rejected here; grade it by hand before relying on the score.",
+    "algorithm": "SHA-256",
+    "deadline": "n/a",
+    "locations": [
+     "cmd/archguard/app.go:560",
+     "internal/state/state.go:297"
+    ],
+    "occurrences": 2,
+    "status": "not-assessed",
+    "type": "algorithm"
+   }
+  ],
+  "root": "architecture",
+  "standard": "CNSA 2.0",
+  "summary": {
+   "compliant": 0,
+   "issues": 0,
+   "nonCompliant": 0,
+   "notAssessed": 1,
+   "total": 1
+  }
+ },
+ "qryx": {
+  "commit": "da43fae99295b87a4d82b59bc60eca3a3c79cf70",
+  "version": "qryx dev"
+ },
+ "repo": "architecture",
+ "source": {
+  "commit": "109de125a4db0b0eca8bbcdd5dd0e3c20e9422f2",
+  "ref": "origin/main"
+ }
+}

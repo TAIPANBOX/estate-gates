@@ -284,6 +284,11 @@ def run_runner_proc(
     env["ESTATE_GATES_PRICE_SOURCES"] = str(sources)
     env["ESTATE_GATES_PRICE_EXCEPTIONS"] = str(sources.parent / fixture.PRICE_EXCEPTIONS_FILE)
     env["ESTATE_GATES_POSTURE_EXPECTATIONS"] = str(sources.parent / POSTURE_FILE)
+    # C29 reads data of this repository's own, not a checkout, so a run pointed
+    # at an unreadable estate root must still find it, or the gate would report
+    # its own subject missing and turn exit 2 into exit 1.
+    env["ESTATE_GATES_CBOM_BASELINE"] = str(sources.parent / "_cbom-baseline")
+    env["ESTATE_GATES_CBOM_LIFETIMES"] = str(sources.parent / "_cbom-lifetimes.json")
     return subprocess.run(args, capture_output=True, text=True, env=env)
 
 
@@ -788,6 +793,46 @@ def registry_drop_runs(root: pathlib.Path, repo: str) -> None:
 
 
 TF_ART = "tokenfuse/contracts/tokenfuse-constants.json"
+
+
+def _baseline_edit(root: pathlib.Path, repo: str, fn) -> None:
+    path = root / "_cbom-baseline" / f"{repo}.json"
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    fn(doc)
+    path.write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
+
+
+def cbom_add(root: pathlib.Path, repo: str, name: str, prim: str, risk: str) -> None:
+    def go(doc: dict) -> None:
+        doc["cbom"]["components"] = (doc["cbom"]["components"] or []) + [fixture._cbom_component(name, prim, risk)]
+    _baseline_edit(root, repo, go)
+
+
+def cbom_remove(root: pathlib.Path, repo: str, name: str) -> None:
+    def go(doc: dict) -> None:
+        kept = [c for c in doc["cbom"]["components"] if c["name"] != name]
+        assert len(kept) < len(doc["cbom"]["components"]), f"{repo} baseline had no {name} to remove"
+        doc["cbom"]["components"] = kept
+    _baseline_edit(root, repo, go)
+
+
+def cnsa_status(root: pathlib.Path, repo: str, algo: str, status: str) -> None:
+    def go(doc: dict) -> None:
+        hit = [a for a in doc["cnsa"]["assets"] if a["algorithm"] == algo]
+        assert hit, f"{repo} cnsa grading had no {algo}"
+        hit[0]["status"] = status
+    _baseline_edit(root, repo, go)
+
+
+def cnsa_add(root: pathlib.Path, repo: str, algo: str, status: str) -> None:
+    _baseline_edit(root, repo, lambda doc: doc["cnsa"]["assets"].append({"algorithm": algo, "status": status}))
+
+
+def lifetimes_edit(root: pathlib.Path, fn) -> None:
+    path = root / "_cbom-lifetimes.json"
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    fn(doc)
+    path.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
 
 
 def registry_no_public_remotes(root: pathlib.Path) -> None:
@@ -3370,6 +3415,86 @@ MUTATIONS: dict[str, list[tuple[str, callable]]] = {
         "no repository records a public GitHub remote",
         lambda r: registry_no_public_remotes(r),
     )],
+    # ---- C29
+    # The mutations edit the case's own copy of the baseline and of the record,
+    # which is how a real change reaches this gate: somebody regenerates a
+    # baseline file or edits the lifetimes. The five fixture repositories that
+    # carry something are the non-faults, and the green baseline proves each.
+    "c29.no-baseline": [(
+        "the baseline directory is gone",
+        lambda r: shutil.rmtree(r / "_cbom-baseline"),
+    )],
+    "c29.baseline-missing": [(
+        "one repository has no baseline file",
+        lambda r: drop(r, "_cbom-baseline/catalog.json"),
+    )],
+    "c29.baseline-unreadable": [(
+        "a baseline file does not parse",
+        lambda r: (r / "_cbom-baseline" / "catalog.json").write_text("{not json"),
+    )],
+    "c29.lifetimes-unreadable": [(
+        "the lifetime record does not parse, so no signature can be given a lifetime",
+        lambda r: (r / "_cbom-lifetimes.json").write_text("{not json"),
+    )],
+    "c29.unclassified-signature": [
+        (
+            "a baseline gains a classical signature the record knows nothing about",
+            lambda r: cbom_add(r, "catalog", "Ed25519", "signature", "quantum-vulnerable"),
+        ),
+        (
+            "a recorded lifetime is not one of the classes",
+            lambda r: lifetimes_edit(r, lambda d: d["signatures"]["catalog"]["ECDSA"].update(lifetime="forever")),
+        ),
+    ],
+    # The case the whole gate exists for: a long-lived P-256-only signing key,
+    # planted in a repository that had none. Recorded long-lived, no debt, no
+    # post-quantum signature beside it.
+    "c29.long-lived-classical-only": [
+        (
+            "a long-lived P-256-only signing key is planted in wardryx",
+            lambda r: (
+                cbom_add(r, "wardryx", "ECDSA", "signature", "quantum-vulnerable"),
+                lifetimes_edit(r, lambda d: d["signatures"]["wardryx"].update(
+                    ECDSA={"lifetime": "long-lived", "role": "planted", "curve": "P-256"})),
+            ),
+        ),
+        (
+            "a recorded debt is removed, so a known long-lived key is now unexplained",
+            lambda r: lifetimes_edit(r, lambda d: d["signatures"]["tokenfuse"]["ECDSA"].pop("debt")),
+        ),
+        (
+            "the ML-DSA beside a long-lived key is a reserved identifier and the record says unused",
+            lambda r: lifetimes_edit(r, lambda d: d["signatures"]["genaryx"]["ECDSA"].update(pq_signature_in_use=False)),
+        ),
+    ],
+    "c29.stale-rule": [(
+        "the baseline no longer holds the RSA the record gives a lifetime",
+        lambda r: cbom_remove(r, "wardryx", "RSA"),
+    )],
+    "c29.debt-paid": [(
+        "tokenfuse gains an ML-DSA-87 beside its ES256 key and the debt is still recorded",
+        lambda r: cbom_add(r, "tokenfuse", "ML-DSA-87", "signature", "none"),
+    )],
+    "c29.post-quantum-removed": [
+        (
+            "trailryx loses the ML-KEM its record requires",
+            lambda r: cbom_remove(r, "trailryx", "ML-KEM-768"),
+        ),
+        (
+            "genaryx loses the ML-DSA its record requires",
+            lambda r: cbom_remove(r, "genaryx", "ML-DSA-87"),
+        ),
+    ],
+    "c29.cnsa-family-grade": [
+        (
+            "the baseline grades ML-KEM-768 compliant, as qryx did before parameter-set grading",
+            lambda r: cnsa_status(r, "trailryx", "ML-KEM-768", "compliant"),
+        ),
+        (
+            "the baseline grades a bare ML-DSA compliant",
+            lambda r: cnsa_add(r, "trailryx", "ML-DSA", "compliant"),
+        ),
+    ],
     # ---- C18
     "c18.expectations-unreadable": [(
         "the pending list cannot be read, so nothing may be called pending",
@@ -3841,6 +3966,12 @@ def main() -> int:
         (base / POSTURE_FILE).write_text(
             json.dumps(fixture.POSTURE_EXPECTATIONS, indent=2), encoding="utf-8"
         )
+        fixture.write_cbom_baseline(base)
+        # C29 reads the case's own `_cbom-baseline/` when it exists; where a case
+        # removes it the gate must fall to THIS path, which does not exist, and
+        # say it measured nothing, rather than fall through to the real one.
+        os.environ["ESTATE_GATES_CBOM_BASELINE"] = str(work / "no-such-cbom-baseline")
+        os.environ["ESTATE_GATES_CBOM_LIFETIMES"] = str(work / "no-such-lifetimes.json")
         os.environ["ESTATE_GATES_TODAY"] = fixture.PRICE_TODAY
 
         registry = work / "estate.json"

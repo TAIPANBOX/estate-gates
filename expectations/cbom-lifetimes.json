@@ -1,0 +1,142 @@
+{
+  "comment": [
+    "Lifetime of every classical signature in cbom-baseline/, as a decision record.",
+    "@claude 2026-12-05: each entry is my reading of the PQC plan (docs/planning/2026-12-05-pqc-plan.md in the",
+    "architecture repository, section 2 B and C) and of the file a signature sits in. None of it is a decision",
+    "of the owner yet; re-check an entry before relying on it, and change it in the same commit as the code.",
+    "",
+    "Lifetime classes: long-lived = a signature that must still verify after a quantum computer exists (an",
+    "audit checkpoint, an approver statement, a release); short-lived = forgeable only in real time (a token,",
+    "a TLS certificate); verify-only = the code reads somebody else's key and holds none of ours;",
+    "test-fixture = a key a test generates.",
+    "",
+    "A long-lived classical signature with no post-quantum signature beside it in the same repository fails",
+    "C29 unless it carries a `debt` id naming where it is tracked. `pq_signature_in_use: false` says that a",
+    "post-quantum identifier qryx sees in the repository is reserved, not signing anything, so it is not a",
+    "partner. `curve` is documentation: qryx does not read curves yet."
+  ],
+  "signatures": {
+    "agent-stack-go": {
+      "ECDSA": {
+        "lifetime": "long-lived",
+        "role": "event-chain checkpoint signature (checkpoints.go)",
+        "curve": "P-256",
+        "debt": "plan B3: agent-passport checkpoint format is ES256 only"
+      },
+      "RSA": {
+        "lifetime": "verify-only",
+        "role": "JOSE verification of a caller's RSA key (jose.go)"
+      }
+    },
+    "costcrew": {
+      "RSA": {
+        "lifetime": "test-fixture",
+        "role": "ssotest.go builds its own OIDC test keys"
+      },
+      "RSA-2048": {
+        "lifetime": "test-fixture",
+        "role": "ssotest.go builds its own OIDC test keys"
+      }
+    },
+    "genaryx": {
+      "ECDSA": {
+        "lifetime": "long-lived",
+        "role": "approver and preview statements (approver.rs, es256.rs)",
+        "curve": "P-256"
+      }
+    },
+    "heraldyx": {
+      "ECDSA": {
+        "lifetime": "long-lived",
+        "role": "checkpoint signature (checkpoint.go)",
+        "curve": "P-256",
+        "debt": "not in the plan: heraldyx checkpoints are ES256 only, same shape as plan B2/B3"
+      }
+    },
+    "keyryx": {
+      "ECDSA": {
+        "lifetime": "long-lived",
+        "role": "statement and witness-head signatures (keystore.go)",
+        "curve": "P-384",
+        "debt": "plan B4: dual ES384 + ML-DSA-65 per the plan, but qryx's Go detectors do not read crypto/mldsa, so the partner is invisible to the baseline; remove when qryx sees it"
+      }
+    },
+    "netryx": {
+      "ECDSA": {
+        "lifetime": "short-lived",
+        "role": "self-generated TLS certificate for the console (tlsport.go)",
+        "curve": "P-256"
+      }
+    },
+    "qryx": {
+      "ECDSA": {
+        "lifetime": "long-lived",
+        "role": "evidence attestation signature (attest.go)",
+        "debt": "qryx can sign with ML-DSA but its own detector does not read crypto/mldsa, so the baseline sees no partner; remove when it does"
+      },
+      "Ed25519": {
+        "lifetime": "long-lived",
+        "role": "evidence attestation signature (attest.go)",
+        "debt": "same as ECDSA in qryx"
+      },
+      "RSA": {
+        "lifetime": "verify-only",
+        "role": "public key parsing for evidence verification"
+      }
+    },
+    "tokenfuse": {
+      "ECDSA": {
+        "lifetime": "long-lived",
+        "role": "audit checkpoint signature (audit_sign.rs, audit_keyryx.rs), plus APNs JWTs (apns.rs, short-lived)",
+        "curve": "P-256",
+        "debt": "plan B2: checkpoints are ES256 only, a constant"
+      }
+    },
+    "trailryx": {
+      "ECDSA": {
+        "lifetime": "long-lived",
+        "role": "segment signatures and store root (signing.rs, verify.rs)",
+        "curve": "P-384",
+        "pq_signature_in_use": false,
+        "debt": "plan B1: ES384 only by a recorded decision (trailryx invariant 8); SlhDsa and MlDsa identifiers are reserved, unused"
+      },
+      "RSA": {
+        "lifetime": "verify-only",
+        "role": "RFC 3161 timestamp token verification (rsa.rs, tsp.rs)"
+      }
+    },
+    "vouchryx": {
+      "ECDSA": {
+        "lifetime": "short-lived",
+        "role": "delegation tokens, ES256 (config.go)",
+        "curve": "P-256"
+      },
+      "RSA": {
+        "lifetime": "verify-only",
+        "role": "OIDC key verification (main.go)"
+      }
+    },
+    "wardryx": {
+      "ECDSA": {
+        "lifetime": "long-lived",
+        "role": "approver statements and keys (keys.go, v3.go, keyryx.go)",
+        "curve": "P-256",
+        "debt": "plan wave 2: dual approver statements"
+      }
+    }
+  },
+  "required_post_quantum": {
+    "trailryx": [
+      {
+        "match": "ML-KEM",
+        "role": "hybrid DEK wrap, X25519 + ML-KEM-768 (hybrid.rs)"
+      }
+    ],
+    "genaryx": [
+      {
+        "match": "ML-DSA",
+        "role": "dual signature beside ES256 (mldsa.rs)"
+      }
+    ]
+  }
+}

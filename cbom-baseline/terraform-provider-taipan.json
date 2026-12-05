@@ -1,0 +1,42 @@
+{
+ "cbom": {
+  "bomFormat": "CycloneDX",
+  "components": null,
+  "metadata": {
+   "component": {
+    "name": "terraform-provider-taipan",
+    "type": "application"
+   },
+   "tools": [
+    {
+     "name": "qryx",
+     "vendor": "qryx",
+     "version": "dev"
+    }
+   ]
+  },
+  "specVersion": "1.6",
+  "version": 1
+ },
+ "cnsa": {
+  "assets": null,
+  "root": "terraform-provider-taipan",
+  "standard": "CNSA 2.0",
+  "summary": {
+   "compliant": 0,
+   "issues": 0,
+   "nonCompliant": 0,
+   "notAssessed": 0,
+   "total": 0
+  }
+ },
+ "qryx": {
+  "commit": "da43fae99295b87a4d82b59bc60eca3a3c79cf70",
+  "version": "qryx dev"
+ },
+ "repo": "terraform-provider-taipan",
+ "source": {
+  "commit": "0f68a026b3ae00761df04cf50eb873041675ece6",
+  "ref": "origin/main"
+ }
+}

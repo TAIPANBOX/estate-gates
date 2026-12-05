@@ -642,6 +642,22 @@ section marker NOT PROVEN, and the phrases that only introduce a gap list ("not 
 sentence and `deny_if_chain_unproven` are protocol wording and pass. A repository with no README is
 noted; no public repository at all is measured nothing.
 
+**C29, the estate CBOM baseline holds no new classical-only long-lived signature** (`gates/c29-cbom-baseline.py`).
+Decided on 2026-12-05, paraphrased: the estate keeps one CBOM per repository, produced by qryx, and CI
+fails on a new classical-only long-lived primitive or on a post-quantum primitive that was removed.
+`cbom-baseline/<repo>.json` holds the CycloneDX CBOM and the CNSA 2.0 grading qryx produced for the
+repository at a named commit; regenerate it with `scripts/cbom-baseline.py --qryx <binary>`, which
+reads the checkouts with `git archive` and writes nothing to them. qryx cannot tell how long a key
+lives, so `expectations/cbom-lifetimes.json` records, per repository and algorithm, a lifetime class
+(long-lived, short-lived, verify-only, test-fixture) and a role. A long-lived classical signature with
+no post-quantum signature beside it fails unless it carries a debt id naming where the plan tracks it;
+a recorded rule for a signature the baseline no longer holds, and a debt on a signature that got its
+partner, fail too, so the record only shrinks. A post-quantum primitive the record requires (the
+trailryx hybrid key wrap, the genaryx dual signature) fails when it disappears. A baseline graded by a
+qryx that grades the family and not the parameter set fails. No baseline, one missing or one that does
+not parse reads as measured nothing. The gate reads only those two files, so it needs no checkout, and it
+does not notice that a repository moved after its baseline was written.
+
 ## Running it
 
 Locally, against the sibling checkouts in the parent directory:

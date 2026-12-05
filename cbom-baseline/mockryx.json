@@ -1,0 +1,42 @@
+{
+ "cbom": {
+  "bomFormat": "CycloneDX",
+  "components": null,
+  "metadata": {
+   "component": {
+    "name": "mockryx",
+    "type": "application"
+   },
+   "tools": [
+    {
+     "name": "qryx",
+     "vendor": "qryx",
+     "version": "dev"
+    }
+   ]
+  },
+  "specVersion": "1.6",
+  "version": 1
+ },
+ "cnsa": {
+  "assets": null,
+  "root": "mockryx",
+  "standard": "CNSA 2.0",
+  "summary": {
+   "compliant": 0,
+   "issues": 0,
+   "nonCompliant": 0,
+   "notAssessed": 0,
+   "total": 0
+  }
+ },
+ "qryx": {
+  "commit": "da43fae99295b87a4d82b59bc60eca3a3c79cf70",
+  "version": "qryx dev"
+ },
+ "repo": "mockryx",
+ "source": {
+  "commit": "a54757c5016580cc4feaad9181a88c4cda56224d",
+  "ref": "origin/main"
+ }
+}

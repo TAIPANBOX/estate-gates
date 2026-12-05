@@ -2848,3 +2848,95 @@ POSTURE_EXPECTATIONS = {
         },
     },
 }
+
+
+# ------------------------------------------------------------- C29, CBOM baseline
+#
+# A baseline file per fixture repository, in the shape scripts/cbom-baseline.py
+# writes. Every repository gets one (an empty CBOM is a legal baseline). Five
+# carry something, and each is the non-fault of one rule, so the green baseline
+# is what proves the gate does not fire on them:
+#
+#   genaryx   a long-lived ECDSA with an ML-DSA-87 beside it: no debt, passes
+#   tokenfuse a long-lived ECDSA with no partner and a debt id: accepted debt
+#   trailryx  the same, with an ML-DSA identifier that is reserved and unused
+#             (pq_signature_in_use false), and an ML-KEM-768 the record requires
+#   catalog   a short-lived ECDSA: not a long-lived signature at all
+#   wardryx   an RSA the code only verifies with
+def _cbom_component(name: str, primitive: str, risk: str) -> dict:
+    return {
+        "type": "cryptographic-asset",
+        "bom-ref": "crypto:" + name.lower(),
+        "name": name,
+        "cryptoProperties": {"assetType": "algorithm", "algorithmProperties": {"primitive": primitive}},
+        "properties": [{"name": "qryx:risk", "value": risk}, {"name": "qryx:occurrences", "value": "1"}],
+    }
+
+
+CBOM_BASELINE_COMPONENTS = {
+    "genaryx": [
+        _cbom_component("ECDSA", "signature", "quantum-vulnerable"),
+        _cbom_component("ML-DSA-87", "signature", "none"),
+    ],
+    "tokenfuse": [_cbom_component("ECDSA", "signature", "quantum-vulnerable")],
+    "trailryx": [
+        _cbom_component("ECDSA", "signature", "quantum-vulnerable"),
+        _cbom_component("ML-DSA-65", "signature", "none"),
+        _cbom_component("ML-KEM-768", "kem", "none"),
+    ],
+    "catalog": [_cbom_component("ECDSA", "signature", "quantum-vulnerable")],
+    "wardryx": [_cbom_component("RSA", "signature", "quantum-vulnerable")],
+}
+
+CBOM_BASELINE_CNSA = {
+    "trailryx": [
+        {"algorithm": "ML-KEM-768", "status": "non-compliant"},
+        {"algorithm": "ML-DSA-65", "status": "non-compliant"},
+    ],
+    "genaryx": [{"algorithm": "ML-DSA-87", "status": "compliant"}],
+}
+
+
+def cbom_baseline_docs() -> dict:
+    out = {}
+    for repo in REGISTRY["repos"]:
+        out[repo] = {
+            "repo": repo,
+            "source": {"ref": "origin/main", "commit": "0" * 40},
+            "qryx": {"version": "fixture", "commit": ""},
+            "cbom": {"bomFormat": "CycloneDX", "specVersion": "1.6", "components": CBOM_BASELINE_COMPONENTS.get(repo)},
+            "cnsa": {"assets": CBOM_BASELINE_CNSA.get(repo)},
+        }
+    return out
+
+
+def _lt(lifetime: str, **kw) -> dict:
+    return {"lifetime": lifetime, "role": "fixture", **kw}
+
+
+CBOM_LIFETIMES = {
+    "signatures": {
+        "genaryx": {"ECDSA": _lt("long-lived", curve="P-256")},
+        "tokenfuse": {"ECDSA": _lt("long-lived", curve="P-256", debt="plan B2")},
+        "trailryx": {"ECDSA": _lt("long-lived", curve="P-384", pq_signature_in_use=False, debt="plan B1")},
+        "catalog": {"ECDSA": _lt("short-lived", curve="P-256")},
+        "wardryx": {"RSA": _lt("verify-only")},
+    },
+    "required_post_quantum": {
+        "trailryx": [{"match": "ML-KEM", "role": "hybrid DEK wrap"}],
+        "genaryx": [{"match": "ML-DSA", "role": "dual signature"}],
+    },
+}
+
+
+def write_cbom_baseline(root) -> None:
+    import json as _json
+    import pathlib as _pathlib
+
+    base = _pathlib.Path(root) / "_cbom-baseline"
+    base.mkdir(parents=True, exist_ok=True)
+    for repo, doc in cbom_baseline_docs().items():
+        (base / f"{repo}.json").write_text(_json.dumps(doc, indent=1) + "\n", encoding="utf-8")
+    (_pathlib.Path(root) / "_cbom-lifetimes.json").write_text(
+        _json.dumps(CBOM_LIFETIMES, indent=2) + "\n", encoding="utf-8"
+    )
