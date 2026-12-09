@@ -499,7 +499,8 @@ CONSTANTS_JSON = """{
       { "model": "claude-haiku-5-5", "input_per_mtok_microusd": 100000, "output_per_mtok_microusd": 500000, "cache_read_per_mtok_microusd": 10000, "cache_write_per_mtok_microusd": 125000, "cache_write_1h_per_mtok_microusd": 200000 },
       { "model": "gpt-6-sol", "input_per_mtok_microusd": 2000000, "output_per_mtok_microusd": 10000000, "cache_read_per_mtok_microusd": 200000, "cache_write_per_mtok_microusd": 2500000 },
       { "model": "google/gemini-3.8-flash", "input_per_mtok_microusd": 825000, "output_per_mtok_microusd": 4125000, "cache_read_per_mtok_microusd": 82500, "cache_write_per_mtok_microusd": 825000 },
-      { "model": "google/gemini-3.7-flash", "input_per_mtok_microusd": 1650000, "output_per_mtok_microusd": 8250000, "cache_read_per_mtok_microusd": 165000, "cache_write_per_mtok_microusd": 1650000 }
+      { "model": "google/gemini-3.7-flash", "input_per_mtok_microusd": 1650000, "output_per_mtok_microusd": 8250000, "cache_read_per_mtok_microusd": 165000, "cache_write_per_mtok_microusd": 1650000 },
+      { "model": "gemini-2.5-pro", "input_per_mtok_microusd": 1650000, "output_per_mtok_microusd": 8250000, "cache_read_per_mtok_microusd": 165000, "cache_write_per_mtok_microusd": 1650000 }
     ],
     "long_context": [
       { "model": "claude-haiku-5-5", "above_prompt_tokens": 100000, "input_per_mtok_microusd": 500000, "output_per_mtok_microusd": 2500000, "cache_read_per_mtok_microusd": 50000, "cache_write_per_mtok_microusd": 625000, "cache_write_1h_per_mtok_microusd": 1000000 },
@@ -601,6 +602,7 @@ class PriceBook:
             .with_price("gpt-6-sol", ModelPrice(2.00, 10.00, 0.20, 2.50))
             .with_price("google/gemini-3.8-flash", ModelPrice(0.825, 4.125, 0.0825, 0.825))
             .with_price("google/gemini-3.7-flash", ModelPrice(1.65, 8.25, 0.165, 1.65))
+            .with_price("gemini-2.5-pro", ModelPrice(1.65, 8.25, 0.165, 1.65))
             .with_fallback(ModelPrice(15.0, 75.0, 1.5, 18.75))
         )
 '''
@@ -2751,6 +2753,15 @@ PRICE_SOURCES = {
     + _vertex_rows("Gemini 3.8 Flash Starting January 1, 2027", ("1.50", "7.50", "0.15"), ("1.65", "8.25", "0.165"))
     + _vertex_rows("Gemini 3.7 Flash * through December 31, 2026", ("0.75", "3.75", "0.075"), ("0.825", "4.125", "0.0825"))
     + _vertex_rows("Gemini 3.7 Flash starting January 1, 2027", ("1.50", "7.50", "0.15"), ("1.65", "8.25", "0.165"))
+    # C23 served-by: the Gemini API reroutes gemini-2.5-pro to another model and
+    # bills it at that model's rate, so the book's row is the replacement's, not
+    # this one, and this price (tiered above 200K) must not be held against it.
+    + "<tr><td>Gemini 2.5 Pro</td><td>Input (text, image, video, audio)</td><td>Global</td>"
+    "<td>$1.25</td><td>$2.50</td><td>$0.125</td><td>$0.25</td></tr>\n"
+    "<tr><td></td><td></td><td>Non-global *</td><td>$1.25</td><td>$2.50</td><td>$0.125</td><td>$0.25</td></tr>\n"
+    "<tr><td></td><td>Text output (response and reasoning)</td><td>Global</td>"
+    "<td>$10</td><td>$15</td><td>N/A</td><td>N/A</td></tr>\n"
+    "<tr><td></td><td></td><td>Non-global *</td><td>$10</td><td>$15</td><td>N/A</td><td>N/A</td></tr>\n"
     + "</table></div></div>\n"
     '<div role="tabpanel" aria-labelledby="t1"><div><table>\n'
     + _VERTEX_HEAD
@@ -2796,6 +2807,24 @@ PRICE_EXCEPTIONS = {
         "price-differs:verdryx:google/gemini-3.7-flash": {
             "price_from": "2027-01-01",
             "why": "fixture: the mirror carries the gateway's choice",
+            "recorded": "2026-10-13",
+            "provenance": "fixture",
+        },
+        # A row the vendor reroutes to another model, billed at that model's
+        # rate: held to its replacement row, never to the page's own price.
+        "served-by:tokenfuse:gemini-2.5-pro": {
+            "replacement": "google/gemini-3.7-flash",
+            "source": "https://example.invalid/deprecations",
+            "since": "2026-10-01",
+            "why": "fixture: the vendor serves this id with another model, at that model's rate",
+            "recorded": "2026-10-13",
+            "provenance": "fixture",
+        },
+        "served-by:verdryx:gemini-2.5-pro": {
+            "replacement": "google/gemini-3.7-flash",
+            "source": "https://example.invalid/deprecations",
+            "since": "2026-10-01",
+            "why": "fixture: the mirror carries the gateway's row",
             "recorded": "2026-10-13",
             "provenance": "fixture",
         },

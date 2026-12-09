@@ -3702,6 +3702,22 @@ MUTATIONS: dict[str, list[tuple[str, callable]]] = {
                            '"model": "claude-haiku-5-5", "input_per_mtok_microusd": 100000, "output_per_mtok_microusd": 500000, "cache_read_per_mtok_microusd": 10000, "cache_write_per_mtok_microusd": 125000, "cache_write_1h_per_mtok_microusd": 200000',
                            '"model": "claude-haiku-5-5", "input_per_mtok_microusd": 500000, "output_per_mtok_microusd": 2500000, "cache_read_per_mtok_microusd": 50000, "cache_write_per_mtok_microusd": 625000, "cache_write_1h_per_mtok_microusd": 1000000'),
         ),
+        # served-by: a row the vendor reroutes to another model is held to that
+        # model's row in the same table, every component and every tier.
+        (
+            "a rerouted row that no longer equals its replacement row",
+            lambda r: edit(r, TF_ART, '"model": "gemini-2.5-pro", "input_per_mtok_microusd": 1650000', '"model": "gemini-2.5-pro", "input_per_mtok_microusd": 1700000'),
+        ),
+        (
+            "the mirror's rerouted row no longer equals its replacement row",
+            lambda r: edit(r, "verdryx/verdryx/pricing.py", '.with_price("gemini-2.5-pro", ModelPrice(1.65, 8.25, 0.165, 1.65))', '.with_price("gemini-2.5-pro", ModelPrice(1.65, 8.25, 0.165, 1.70))'),
+        ),
+        (
+            # The tier is the page's own long price for the OLD model: right for
+            # that model, wrong for a call billed as its replacement, which has none.
+            "a rerouted row carries a long-prompt tier its replacement does not",
+            lambda r: edit(r, TF_ART, '    "long_context": [\n', '    "long_context": [\n      { "model": "gemini-2.5-pro", "above_prompt_tokens": 200000, "input_per_mtok_microusd": 2500000, "output_per_mtok_microusd": 15000000, "cache_read_per_mtok_microusd": 250000 },\n'),
+        ),
     ],
     "c23.current-model-missing": [
         (
@@ -3852,6 +3868,38 @@ MUTATIONS: dict[str, list[tuple[str, callable]]] = {
         (
             "the exceptions file is not JSON",
             lambda r: (r / fixture.PRICE_EXCEPTIONS_FILE).write_text("{ not json"),
+        ),
+        # served-by: a recorded reroute that no longer describes the table.
+        (
+            "a reroute whose replacement row the table does not have",
+            lambda r: price_exceptions(r, lambda e: e["served-by:tokenfuse:gemini-2.5-pro"].update(replacement="google/gemini-9-flash")),
+        ),
+        (
+            # The row equals its replacement AND the page's own price for its id:
+            # nothing needed excusing, so the record must go.
+            "a reroute that excuses nothing, the page's own price for the id being the row's",
+            lambda r: [
+                edit(r, f"{PRICE_DIR}/vertex.html", "<td>$1.25</td><td>$2.50</td><td>$0.125</td><td>$0.25</td>",
+                     "<td>$1.65</td><td>$1.65</td><td>$0.165</td><td>$0.165</td>", every=True),
+                edit(r, f"{PRICE_DIR}/vertex.html", "<td>$10</td><td>$15</td>", "<td>$8.25</td><td>$8.25</td>", every=True),
+            ],
+        ),
+        (
+            "a reroute for a row the table no longer has",
+            lambda r: price_exceptions(r, lambda e: e.update({"served-by:tokenfuse:gemini-1.5-pro": {
+                **e["served-by:tokenfuse:gemini-2.5-pro"]}})),
+        ),
+        (
+            "a reroute with no source",
+            lambda r: price_exceptions(r, lambda e: e["served-by:tokenfuse:gemini-2.5-pro"].pop("source")),
+        ),
+        (
+            "a reroute to the row itself",
+            lambda r: price_exceptions(r, lambda e: e["served-by:tokenfuse:gemini-2.5-pro"].update(replacement="gemini-2.5-pro")),
+        ),
+        (
+            "a reroute that starts after today",
+            lambda r: price_exceptions(r, lambda e: e["served-by:tokenfuse:gemini-2.5-pro"].update(since="2026-12-01")),
         ),
     ],
     "c23.no-endpoints": [
@@ -4190,6 +4238,23 @@ def main() -> int:
                     "with Anthropic's page unfetchable, C23 called an exception stale. An exception "
                     "whose subject was not measured was not evaluated, and must say so instead."
                 )
+
+        # -- 6a. a rerouted row passes as an EXCEPTION, never in silence -----
+        #
+        # The baseline proves a served-by row equal to its replacement is not
+        # red; this proves it is printed as an exception on every run, and is
+        # not reported as agreeing with the vendor's price for its own id.
+        if not problems:
+            verdict, _ids, text, _ = run_c23(base, registry,
+                                             ESTATE_GATES_PRICE_SOURCES=str(base / PRICE_DIR),
+                                             ESTATE_GATES_PRICE_EXCEPTIONS=str(base / fixture.PRICE_EXCEPTIONS_FILE))
+            for repo in ("tokenfuse", "verdryx"):
+                key = f"served-by:{repo}:gemini-2.5-pro"
+                if verdict != E.OK or f"EXCEPTION {key}" not in text or f"c23.row:{repo}:gemini-2.5-pro]" in text:
+                    problems.append(
+                        f"C23 did not print the fixture's rerouted row as EXCEPTION {key} on a clean run "
+                        f"(verdict {verdict}). A recorded reroute is never a silent pass.\n{text[-600:]}"
+                    )
 
         # -- 6b. a tier row nobody can judge is counted, not summarised as clean
         #
