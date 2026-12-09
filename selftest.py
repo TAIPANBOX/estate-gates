@@ -3716,7 +3716,7 @@ MUTATIONS: dict[str, list[tuple[str, callable]]] = {
             # The tier is the page's own long price for the OLD model: right for
             # that model, wrong for a call billed as its replacement, which has none.
             "a rerouted row carries a long-prompt tier its replacement does not",
-            lambda r: edit(r, TF_ART, '    "long_context": [\n', '    "long_context": [\n      { "model": "gemini-2.5-pro", "above_prompt_tokens": 200000, "input_per_mtok_microusd": 2500000, "output_per_mtok_microusd": 15000000, "cache_read_per_mtok_microusd": 250000 },\n'),
+            lambda r: edit(r, TF_ART, '    "long_context": [\n', '    "long_context": [\n      { "model": "gemini-2.5-pro", "above_prompt_tokens": 200000, "input_per_mtok_microusd": 2500000, "output_per_mtok_microusd": 15000000, "cache_read_per_mtok_microusd": 250000, "cache_write_per_mtok_microusd": 2500000 },\n'),
         ),
     ],
     "c23.current-model-missing": [
