@@ -182,3 +182,19 @@ Feature: Every built-in model price table matches the vendors' current prices
     Given a long-prompt tier is recorded as one the vendor's page does not state
     When the page now states a long-prompt price for that model, or the row is gone
     Then the exception is refused as stale, and the row is judged in its own right
+
+  @fires:c23.price-differs
+  Scenario: A row the vendor serves with another model is held to that model's row
+    Given a vendor reroutes a retired model id to another model and bills it at that model's rate
+    And the reroute is recorded with the replacement row, the vendor's page and the date it took effect
+    When the estate is read
+    Then the row is not compared with the vendor's price for its own model, nor asked for that model's prompt-length tier
+    And it is printed as an EXCEPTION on every run while it equals the replacement row of the same table
+    But when any price or prompt-length tier of the row differs from the replacement row, it is refused
+
+  @fires:c23.stale-exception
+  Scenario: A recorded reroute stops describing the table
+    Given a reroute is recorded for a row
+    When the table has no replacement row, the row is gone, or the row equals the vendor's own price for its id
+    Then the record is refused as stale, because it holds the row to nothing or excuses nothing
+    And a record with a field missing, a replacement that is the row itself, or a start date after today is refused too

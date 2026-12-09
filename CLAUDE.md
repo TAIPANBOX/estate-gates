@@ -791,6 +791,18 @@ Stop and tell the user, then wait:
     computes the price in script), and was removed; the long-prompt tiers of
     gpt-6-astra, gpt-6-luna and gpt-6.1-sol, which the page no longer states
     either, are recorded as `tier-not-on-page`, so the run says not judged.
+    A row the vendor serves with another model is recorded as
+    `served-by:<repo>:<row>` (`replacement`, `source`, `since`). `@claude`
+    2026-12-09, from the scheduled run on main that day: Google's Gemini API
+    deprecations page routes gemini-2.5-pro to gemini-3.8-flash at that model's
+    rates from 2026-12-01, and gemini-3.5-flash to gemini-3.6-flash;
+    tokenfuse#562 priced the bare ids at the replacement's rate, and C23, which
+    reads only Vertex AI for Google, held them to Vertex's price for the old
+    model. Such a row is held to the replacement row of the same table, every
+    component and every tier, printed as an EXCEPTION on every run, and is not
+    compared with the page for its own model; the replacement is judged as any
+    row is. A missing replacement row, a row that is gone, and a row that
+    equals the page's own price for its id are red as stale.
     A row billed through OpenRouter is held to the providers its
     `/models/{id}/endpoints` lists, exactly, one provider for every component,
     and never to OpenRouter's model list: measured 2026-10-13, that list showed
@@ -818,7 +830,11 @@ Stop and tell the user, then wait:
     tier, a row matching no OpenRouter provider or one provider's input and
     another's output, a model OpenRouter lists no provider for or does not
     know, each of four page anchors going away, and eight stale or unreadable
-    exceptions; property 6 of `selftest.py` proves the WARN line before a
+    exceptions; for `served-by`, three rows that differ from their replacement
+    (a price, the mirror's price, a tier the replacement lacks) and six stale or
+    invalid records (no replacement row, nothing excused, the row gone, no
+    source, the row as its own replacement, a start after today), with property
+    6a requiring the EXCEPTION line on a clean run; property 6 of `selftest.py` proves the WARN line before a
     dated change, the red and the stale exception the day after, and NOT
     MEASURED plus exit 2 for a page nobody could fetch; property 7 runs
     `selftest/price_pages.py`, the readers against the pages as saved on

@@ -87,7 +87,10 @@ carries Gemini 3.6 to 3.8 Flash at the standard rate that takes effect on
 It also kept its fallback below gpt-6-astra's long-prompt price (decision 6)
 until 2026-10-28, when OpenAI's page stopped stating that price and the
 record of it went stale. A long-prompt tier the page does not state is
-recorded as `tier-not-on-page`.
+recorded as `tier-not-on-page`. A row the vendor serves with another model,
+billed at that model's rate (Gemini API ids rerouted on 2026-12-01, which
+this gate would otherwise hold to Vertex AI's price for the old model), is
+recorded as `served-by` and held to its replacement row in the same table.
 `expectations/model-prices.json` records each such choice with its reason
 and provenance (`Exceptions` below). An applied one is printed as an
 EXCEPTION on every run, never a silent pass; one that excuses nothing in a
@@ -128,7 +131,8 @@ WHAT COUNTS AS A FAILURE
                                measured nothing for that table
   c23.stale-exception          a recorded exception excused nothing (its row
                                agrees, matches neither price, or is gone; its
-                               date has passed), a not-judged cause names a row
+                               date has passed; a reroute's replacement row is
+                               missing), a not-judged cause names a row
                                this run judged or did not find, or the file
                                cannot be read
   c23.no-subjects              no repository declares a price table
@@ -269,6 +273,7 @@ class Table:
 EXCEPTIONS_DEFAULT = E.REPO_ROOT / "expectations" / "model-prices.json"
 _EXCEPTION_KEY = re.compile(r"^(price-differs|fallback-below-current|tier-not-on-page):([^:\s]+):(\S+)$")
 _CAUSE_KEY = re.compile(r"^not-judged-cause:([a-z0-9][a-z0-9-]*)$")
+_SERVED_KEY = re.compile(r"^served-by:([^:\s]+):(\S+)$")
 _ROW_ID = re.compile(r"^[A-Za-z0-9._-]+:\S+$")
 #: The row-id prefix of a Google Vertex AI model. Vertex belongs to no repository,
 #: so its ids are `google-vertex:<model>` and it is attributed to the gateway's book.
@@ -281,7 +286,7 @@ class Exceptions:
     `expectations/model-prices.json`, the same bargain C5's expectations file
     makes: a recorded choice is printed as an EXCEPTION on every run, never a
     silent pass, and one that no longer describes anything is red, so the file
-    cannot become a graveyard. Two kinds, keyed exactly as the gate prints them:
+    cannot become a graveyard. Four kinds, keyed exactly as the gate prints them:
 
       price-differs:<repo>:<row>[:above-<N>]   the row may carry the vendor's
           DATED price from `price_from` ahead of that date (the dearer of two
@@ -294,6 +299,19 @@ class Exceptions:
           prompt-length price for this model, so the table's long-prompt tier
           cannot be judged; the row is the book's own. Red as stale once the page
           does state that tier, or the row is gone.
+      served-by:<repo>:<row>   the vendor serves this id with another model and
+          bills it at that model's rate (a retired Gemini API id rerouted to its
+          successor), so the vendor's price for the id's own model no longer
+          describes the call. Fields: `replacement` (a row of the same table),
+          `source` (where the vendor says so), `since` (the date it took effect).
+          The row is not compared with the page for its own model, and not asked
+          for its own model's prompt-length tier; it must equal the replacement
+          row, every component and every tier (none where the replacement has
+          none), and is printed as an EXCEPTION on every run. The replacement is
+          judged against the vendor as any row is. Red (c23.price-differs) when
+          the row differs from its replacement; red as stale when the replacement
+          row is not in the table, the row is gone, or the row equals the page's
+          own price for its id, so the record excuses nothing.
 
     ESTATE_GATES_PRICE_EXCEPTIONS points the gate at another file, so the
     self-test can plant a stale one.
@@ -310,6 +328,10 @@ class Exceptions:
         self.causes: dict[str, dict] = {}
         self.row_cause: dict[str, str] = {}
         self.declared_now: set[str] = set()
+        #: `served-by:<repo>:<row>` entries, and the keys this run settled
+        #: (applied, found different from the replacement, or found stale).
+        self.served: dict[str, dict] = {}
+        self.served_done: set[str] = set()
         if not self.path.is_file():
             c.note(f"No exceptions file at {self.path}: no disagreement below is excused.")
             return
@@ -334,6 +356,13 @@ class Exceptions:
                 self.causes[key] = entry
                 for rid in entry["rows"]:
                     self.row_cause[rid] = key
+                continue
+            if key.startswith("served-by:"):
+                problem = self._served_problem(key, entry, day)
+                if problem:
+                    c.missing("c23.stale-exception", f"the exception {key!r} {problem}.", [f"  file: {self.path}"])
+                    continue
+                self.served[key] = entry
                 continue
             problem = self._problem(key, entry, day)
             if problem:
@@ -365,10 +394,35 @@ class Exceptions:
         return None
 
     @staticmethod
+    def _served_problem(key: str, entry, day: datetime.date) -> str | None:
+        m = _SERVED_KEY.match(key)
+        if not m:
+            return "is not keyed `served-by:<repo>:<row>`"
+        if not isinstance(entry, dict):
+            return "is not an object"
+        for field in ("replacement", "source", "since", "why", "recorded", "provenance"):
+            if not isinstance(entry.get(field), str) or not entry[field].strip():
+                return f"has no `{field}`"
+        rep = entry["replacement"]
+        if re.search(r"\s", rep):
+            return f"names a replacement that is not a row id of the same table: {rep!r}"
+        if rep == m.group(2):
+            return "names the row itself as its replacement"
+        try:
+            since = datetime.date.fromisoformat(entry["since"])
+        except ValueError:
+            return f"has a `since` that is not a date: {entry['since']!r}"
+        if since > day:
+            return (f"says the vendor serves the row with {rep} from {since.isoformat()}, which is after "
+                    f"today, so until then the row is billed as its own model and needs no record yet")
+        return None
+
+    @staticmethod
     def _problem(key: str, entry, day: datetime.date) -> str | None:
         m = _EXCEPTION_KEY.match(key)
         if not m:
-            return "is not keyed `price-differs:<repo>:<row>` or `fallback-below-current:<repo>:<model>`"
+            return ("is not keyed `price-differs:<repo>:<row>`, `fallback-below-current:<repo>:<model>`, "
+                    "`tier-not-on-page:<repo>:<row>:above-<N>` or `served-by:<repo>:<row>`")
         if not isinstance(entry, dict):
             return "is not an object"
         for field in ("why", "recorded", "provenance"):
@@ -407,6 +461,36 @@ class Exceptions:
                 )
             else:
                 c.note(f"exception {key}: its subject was not measured this run, so it was not evaluated.")
+
+    def served_by(self, repo: str, row: str) -> tuple[str, dict] | None:
+        """The recorded reroute of this row, as (key, entry), or None."""
+        key = f"served-by:{repo}:{row}"
+        entry = self.served.get(key)
+        return (key, entry) if entry else None
+
+    def apply_served(self, c: E.Check, key: str, what: str) -> None:
+        e = self.served[key]
+        self.served_done.add(key)
+        c.ok(f"c23.excepted:{key}", f"EXCEPTION {key}: {what}")
+        c.note(f"EXCEPTION {key}: {e['why']} (served by {e['replacement']} since {e['since']}, per {e['source']}; "
+               f"recorded {e['recorded']}; {e['provenance']}).")
+
+    def finish_served(self, c: E.Check, read_repos: set[str]) -> None:
+        """A reroute whose row this run did not find: the row is gone, and the
+        record describes nothing. Only where the row's table was read."""
+        for key in sorted(self.served):
+            if key in self.served_done:
+                continue
+            repo = _SERVED_KEY.match(key).group(1)
+            if repo in read_repos:
+                c.missing(
+                    "c23.stale-exception",
+                    f"the exception {key!r} names a row {repo}'s table does not have, so it describes "
+                    f"nothing. Remove it or correct it.",
+                    [f"  file: {self.path}", f"  why it was recorded: {self.served[key]['why']}"],
+                )
+            else:
+                c.note(f"exception {key}: its table was not read this run, so it was not evaluated.")
 
     def cause_of(self, rid: str) -> str | None:
         """The cause that declares this row not judged, or None. Asked only of a
@@ -609,6 +693,73 @@ def _differs(c, t, key, row, v, label, cands, exc, ekey, tiers, day, above=None)
     return False
 
 
+def _served_row(c, t, key, row, tg, sb, vendors, exc, day, tiers) -> bool:
+    """A row the vendor serves with another model, held to that model's row.
+
+    Returns True when the row was settled here (excused, red against its
+    replacement, or its replacement missing), False when the record excuses
+    nothing and the row is to be judged as any row is."""
+    ekey, entry = sb
+    rep = entry["replacement"]
+    if rep not in t.rows:
+        exc.served_done.add(ekey)
+        c.missing(
+            "c23.stale-exception",
+            f"the exception {ekey!r} holds {t.repo}'s row {key} to {rep}, and the table has no row {rep}, "
+            f"so the row is held to nothing. Add the replacement row, or correct the record.",
+            [f"  table: {t.where}", f"  file: {exc.path}"],
+        )
+        return True
+    # Excuses nothing: the row agrees with the page's own price for its id.
+    v = vendors.get(tg.vendor) if tg and tg.vendor != "openrouter" else None
+    offers = v.models.get(tg.model) if v else None
+    if offers:
+        own = [o for o in P.candidates(offers, tg.endpoint, day, tiers) if P.shared(row, o) and not P.mismatches(row, o)]
+        if own:
+            exc.served_done.add(ekey)
+            c.missing(
+                "c23.stale-exception",
+                f"the exception {ekey!r} excused nothing this run: {t.repo}'s row {key} equals "
+                f"{v.name}'s own price for {v.names.get(tg.model, tg.model)} ({own[0].describe()}), so it "
+                f"needs no record. Remove it.",
+                [f"  file: {exc.path}", f"  why it was recorded: {entry['why']}"],
+            )
+            return False
+    rrow = t.rows[rep]
+    diffs = [
+        f"  {comp}: ours {P.fmt(row[comp]) if comp in row else 'absent'}, "
+        f"{rep} {P.fmt(rrow[comp]) if comp in rrow else 'absent'} (USD per 1M tokens)"
+        for comp in P.COMPONENTS
+        if (comp in row) != (comp in rrow) or (comp in row and not P.exact(row[comp], rrow[comp]))
+    ]
+    if t.long is not None:
+        mine = {above: r for above, r in t.long.get(key, [])}
+        theirs = {above: r for above, r in t.long.get(rep, [])}
+        for above in sorted(set(mine) | set(theirs)):
+            a, b = mine.get(above), theirs.get(above)
+            if a is None or b is None:
+                diffs.append(f"  tier above {above:,} prompt tokens: "
+                             f"{'ours has none' if a is None else 'ours ' + fmt_prices(a)}, "
+                             f"{rep} {'has none' if b is None else fmt_prices(b)}")
+            elif any((k in a) != (k in b) or (k in a and not P.exact(a[k], b[k])) for k in P.COMPONENTS):
+                diffs.append(f"  tier above {above:,} prompt tokens: ours {fmt_prices(a)}, {rep} {fmt_prices(b)}")
+    exc.served_done.add(ekey)
+    if diffs:
+        c.drift(
+            "c23.price-differs",
+            f"{t.repo} prices {key} differently from {rep}, the model the vendor serves it with and bills "
+            f"it as since {entry['since']}.",
+            [f"  ours:      {t.where}, row {key!r}", f"  served by: {rep}, a row of the same table, per {entry['source']}"]
+            + diffs
+            + [f"  should read: {suggested(t.fmt, key, rrow, entry['source'], day)}",
+               f"  recorded as: {ekey} in {exc.path}"],
+        )
+        return True
+    exc.apply_served(c, ekey, f"{t.repo}: {key} is served by {rep} since {entry['since']} and equals that row "
+                              f"({fmt_prices(row)}); the page's price for its own id does not apply.")
+    return True
+
+
 def run(estate: E.Estate) -> E.Check:
     c = E.Check("C23", "built-in model price tables match the vendors' current prices", estate)
     day = today()
@@ -632,8 +783,14 @@ def run(estate: E.Estate) -> E.Check:
     for t in tables:
         matched, nosource, notlisted, unjudged = 0, [], [], []
         tiers = "base" if t.long is not None else "all"
+        served_rows: set[str] = set()
         for key in sorted(t.rows):
             row, tg = t.rows[key], resolved[t.repo][key]
+            sb = exc.served_by(t.repo, key)
+            if sb and _served_row(c, t, key, row, tg, sb, vendors, exc, day, tiers):
+                served_rows.add(key)
+                matched += 1
+                continue
             if tg is None:
                 nosource.append(key)
                 continue
@@ -694,6 +851,8 @@ def run(estate: E.Estate) -> E.Check:
                     )
         # -- the tiers the table carries ----------------------------------------
         for key in sorted(t.long or {}):
+            if key in served_rows:
+                continue  # held to its replacement's tiers above
             tg = resolved[t.repo][key]
             if tg is None:
                 nosource.append(f"{key} (tier)")
@@ -876,6 +1035,7 @@ def run(estate: E.Estate) -> E.Check:
         return _EXCEPTION_KEY.match(key).group(2) in read_repos and not unmeasured
 
     exc.finish(c, evaluable)
+    exc.finish_served(c, read_repos)
 
     # -- dated changes ahead ----------------------------------------------------
     horizon = day + datetime.timedelta(days=WARN_DAYS)
