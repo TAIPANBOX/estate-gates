@@ -658,6 +658,16 @@ qryx that grades the family and not the parameter set fails. No baseline, one mi
 not parse reads as measured nothing. The gate reads only those two files, so it needs no checkout, and it
 does not notice that a repository moved after its baseline was written.
 
+**C30, a pull-request workflow cancels its own superseded run, and nothing else** (`gates/c30-pr-runs-cancel-superseded.py`).
+Decided on 2026-12-09, paraphrased: every GitHub Actions workflow in the estate that runs on pull
+requests cancels the older run of the same pull request when a new commit lands in its branch, and a
+run on main or on a tag is never cancelled. Every `.github/workflows/*.yml` with a `pull_request`
+trigger, in every repository estate.json names, needs a top-level `concurrency` block whose
+`cancel-in-progress` is true on a pull request only, and whose `group` names the pull request and gives
+every other run a group of its own (`github.run_id`), because GitHub replaces a pending run in a group
+with the newer one even when nothing is cancelled. `cancel-in-progress: true`, a missing key, or a group
+keyed on the ref alone fail. No pull-request workflow anywhere reads as measured nothing.
+
 ## Running it
 
 Locally, against the sibling checkouts in the parent directory:
