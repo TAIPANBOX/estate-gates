@@ -10,7 +10,7 @@
     "effect, because the row then needs no exception.",
     "",
     "Keys are copied from the gate's own output ('exception key, if this is a",
-    "recorded choice: ...'). Four kinds:",
+    "recorded choice: ...'). Five kinds:",
     "  price-differs:<repo>:<row>[:above-<N>]   with 'price_from': the row may carry",
     "      the vendor's dated price from that day ahead of it.",
     "  fallback-below-current:<repo>:<model>   the fallback may stay below that",
@@ -24,6 +24,11 @@
     "      model that no table prices. Printed as a declared not-judged count on every run, and never",
     "      counted as measured. A row no cause declares is NOT MEASURED and counted; a listed row that",
     "      is no longer not judged is red (c23.stale-exception), so each list can only shrink.",
+    "  served-by:<repo>:<row>   with 'replacement' (a row of the same table), 'source' (a URL)",
+    "      and 'since' (a date): the vendor serves this id with another model and bills it at",
+    "      that model's rate, so the row is held to the replacement row (every component, every",
+    "      tier) and not to the page's price for its own model. Red as stale when the replacement",
+    "      row is missing, the row is gone, or the row equals the page's own price for its id.",
     "Each entry carries 'why', 'recorded' and 'provenance'. Provenance says whose",
     "choice it is and where it is written; a reading of another repository's record",
     "is @claude, never a decision nobody stated."
@@ -367,6 +372,38 @@
       "why": "OpenAI's pricing page, read 2026-11-11, states no long-prompt price for openai/gpt-5.6-sol: the flagship text-token table renders the short price only (4 / 20 / cache read 0.40 / cache write 5), and the page computes the price for prompts above 272,000 tokens in script, which this check does not run. The row is the book's own.",
       "recorded": "2026-11-11",
       "provenance": "@claude 2026-11-11: a reading of OpenAI's pricing page as it stands today, recorded so the run says not judged for this tier rather than NOT MEASURED; not a decision the repository's owner made. The gate judged this tier until 2026-11-09 (the scheduled run of that day was clean) and reports it as not shown on the page from the run of 2026-11-10. The openai/ twin of gpt-5.6-sol, which tokenfuse inserts with the same rows and tier as the bare id (tokenfuse invariant 107, #434) and verdryx mirrors; the same reading as the entry for gpt-5.6-sol."
+    },
+    "served-by:tokenfuse:gemini-2.5-pro": {
+      "replacement": "gemini-3.8-flash",
+      "source": "https://aistudio.google.com/docs/deprecations",
+      "since": "2026-12-01",
+      "why": "A bare gemini-2.5-pro id is a Gemini API (AI Studio) row. Google's Gemini API deprecations page states that the endpoint has routed requests to gemini-3.8-flash since 2026-12-01, at Gemini 3.8 Flash rates, so Vertex AI's price for Gemini 2.5 Pro (and its tier above 200K) no longer describes the call; the row carries gemini-3.8-flash's price (tokenfuse#562).",
+      "recorded": "2026-12-09",
+      "provenance": "@claude 2026-12-09: the Gemini API deprecations page read on 2026-12-09; tokenfuse#562 records the rerouted rows"
+    },
+    "served-by:tokenfuse:gemini-3.5-flash": {
+      "replacement": "gemini-3.6-flash",
+      "source": "https://aistudio.google.com/docs/deprecations",
+      "since": "2026-12-09",
+      "why": "A bare gemini-3.5-flash id is a Gemini API (AI Studio) row. Google's Gemini API deprecations page states that the endpoint is not shutting down and routes requests to gemini-3.6-flash; it gives no start date and no rate, so `since` is the day the page was read, and the row carries gemini-3.6-flash's price as tokenfuse#562 decided, the price of the model that serves the call. Vertex AI's price for Gemini 3.5 Flash no longer describes it.",
+      "recorded": "2026-12-09",
+      "provenance": "@claude 2026-12-09: the Gemini API deprecations page read on 2026-12-09; tokenfuse#562 records the rerouted rows"
+    },
+    "served-by:verdryx:gemini-2.5-pro": {
+      "replacement": "gemini-3.8-flash",
+      "source": "https://aistudio.google.com/docs/deprecations",
+      "since": "2026-12-01",
+      "why": "A bare gemini-2.5-pro id is a Gemini API (AI Studio) row. Google's Gemini API deprecations page states that the endpoint has routed requests to gemini-3.8-flash since 2026-12-01, at Gemini 3.8 Flash rates, so Vertex AI's price for Gemini 2.5 Pro (and its tier above 200K) no longer describes the call; the row carries gemini-3.8-flash's price (tokenfuse#562). verdryx mirrors tokenfuse's book row for row (C3).",
+      "recorded": "2026-12-09",
+      "provenance": "@claude 2026-12-09: the Gemini API deprecations page read on 2026-12-09; tokenfuse#562 records the rerouted rows"
+    },
+    "served-by:verdryx:gemini-3.5-flash": {
+      "replacement": "gemini-3.6-flash",
+      "source": "https://aistudio.google.com/docs/deprecations",
+      "since": "2026-12-09",
+      "why": "A bare gemini-3.5-flash id is a Gemini API (AI Studio) row. Google's Gemini API deprecations page states that the endpoint is not shutting down and routes requests to gemini-3.6-flash; it gives no start date and no rate, so `since` is the day the page was read, and the row carries gemini-3.6-flash's price as tokenfuse#562 decided, the price of the model that serves the call. Vertex AI's price for Gemini 3.5 Flash no longer describes it. verdryx mirrors tokenfuse's book row for row (C3).",
+      "recorded": "2026-12-09",
+      "provenance": "@claude 2026-12-09: the Gemini API deprecations page read on 2026-12-09; tokenfuse#562 records the rerouted rows"
     }
   }
 }
