@@ -182,6 +182,12 @@
         "heraldyx"
       ]
     },
+    "rust-builder": {
+      "github": "TAIPANBOX/rust-builder",
+      "local": "rust-builder",
+      "role": "the shared Rust build image (ghcr.io/taipanbox/rust-builder): pinned Rust, zig and cargo-zigbuild with the musl and gnu targets for amd64 and arm64, so the Rust repositories raise their toolchain in one place. A build tool, not a component of any stack.",
+      "runs": []
+    },
     "scopyx": {
       "github": "TAIPANBOX/scopyx",
       "local": "scopyx",
