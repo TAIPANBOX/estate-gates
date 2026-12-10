@@ -326,6 +326,15 @@ SERVICE_KIND = {
     # costs, stated rather than implied away: this check does not report that
     # only stack-single offers an OpenAI-wire door. @claude 2026-10-15.
     "tokenfuse-gateway-openai": "tokenfuse-gateway",
+    # stack-k8s, opt-in with `--with-bedrock` since stack-k8s#278 (2026-12-09):
+    # the same `tokenfuse` binary on the OpenAI wire in front of Amazon Bedrock,
+    # with its own keys, map, traces and FOCUS folder, listening on the
+    # gateway's 4100 in a Deployment of its own. A third door of the gateway
+    # plane, folded like `tokenfuse-gateway-openai` above, for the same reason.
+    # stack-single serves Bedrock as a mode of its OpenAI door instead, so the
+    # fold also means this check does not report that the two launchers draw
+    # that door differently. @claude 2026-12-09.
+    "tokenfuse-gateway-bedrock": "tokenfuse-gateway",
     "tokenfuse-cloud": "tokenfuse-cloud",
     "policy-db": "policy-db",
     "console": "console",
