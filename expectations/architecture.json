@@ -14,6 +14,10 @@
     "netryx": {
       "recorded": "2026-11-22",
       "why": "added to estate.json the day it went public; the netryx dossier is not written yet. Its invariants and the test or gate holding each are in netryx's own CLAUDE.md meanwhile."
+    },
+    "rust-builder": {
+      "recorded": "2026-12-10",
+      "why": "added to estate.json the day it was created; a build image, not a service, and no dossier is written yet. Its invariants and the gate holding each are in rust-builder's own CLAUDE.md meanwhile."
     }
   }
 }
