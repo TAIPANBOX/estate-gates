@@ -3270,6 +3270,63 @@ MUTATIONS: dict[str, list[tuple[str, callable]]] = {
         "every tag-triggered workflow in the estate is removed",
         lambda r: drop(r, "tokenfuse/.github/workflows/release.yml"),
     )],
+    # ---- C30
+    # Every fixture workflow with a pull_request trigger (agent-passport's ci,
+    # tokenfuse's release) carries the estate's concurrency block: a new commit
+    # in a PR branch cancels that PR's older run, and a run on main or a tag
+    # gets a group of its own (github.run_id), so it is never cancelled and
+    # never replaced while pending. tokenfuse's sign.yml runs on push alone and
+    # has no block: it is the non-fault, and the green baseline proves it.
+    "c30.no-concurrency": [(
+        "a pull-request workflow loses its concurrency block",
+        lambda r: edit(
+            r,
+            "agent-passport/.github/workflows/ci.yml",
+            "concurrency:\n  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}\n  cancel-in-progress: ${{ github.event_name == 'pull_request' }}\n",
+            "",
+        ),
+    )],
+    "c30.cancels-beyond-pr": [
+        (
+            # cancel-in-progress: true also cancels a run on main the moment
+            # the next merge lands, which is the after-merge check lost.
+            "cancel-in-progress is true for every event",
+            lambda r: edit(
+                r,
+                "tokenfuse/.github/workflows/release.yml",
+                "  cancel-in-progress: ${{ github.event_name == 'pull_request' }}\n",
+                "  cancel-in-progress: true\n",
+            ),
+        ),
+        (
+            "cancel-in-progress is missing, so nothing is cancelled at all",
+            lambda r: edit(
+                r,
+                "tokenfuse/.github/workflows/release.yml",
+                "  cancel-in-progress: ${{ github.event_name == 'pull_request' }}\n",
+                "",
+            ),
+        ),
+    ],
+    "c30.group-shared-off-pr": [(
+        # A group keyed on the ref alone puts every run on main in one group,
+        # and GitHub replaces a pending run in a group with the newer one even
+        # when cancel-in-progress is false: a merge's check silently skipped.
+        "the group is keyed on github.ref, so runs on main share one group",
+        lambda r: edit(
+            r,
+            "agent-passport/.github/workflows/ci.yml",
+            "  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}\n",
+            "  group: ${{ github.workflow }}-${{ github.ref }}\n",
+        ),
+    )],
+    "c30.no-subjects": [(
+        "no workflow anywhere runs on a pull request",
+        lambda r: (
+            drop(r, "agent-passport/.github/workflows/ci.yml"),
+            drop(r, "tokenfuse/.github/workflows/release.yml"),
+        ),
+    )],
     # ---- C26
     "c26.legacy-flag-missing": [
         (
