@@ -847,6 +847,17 @@ GAPS G3.20, closed in stack-k8s (#241, merged `16cf0af`): the whole reaction cha
 | The gate against the shape before the change | 2026-11-12, 03:51 London | the build machine, `scripts/drills-can-start.sh` from the branch on the manifests of stack-k8s `0e80406` | TAIPANBOX/stack-k8s `evidence/drills-heraldyx/gate-red-on-0e80406.txt` | Exit 1, four problems in `drills`, which waits for heraldyx: it is not in heraldyx's group, watches no journal of heraldyx's, lives outside `45-heraldyx.yaml` and mounts no part of `heraldyx-state`. On the branch: OK, three drill CronJobs. |
 | Both scenario copies in the pinned mockryx | 2026-11-12, 03:51 London | forge, Docker 26.1.5, `ghcr.io/taipanbox/mockryx:v0.5.0@sha256:32e4e79c…`, `--network none`, no gateway | `evidence/drills-heraldyx/parse.sh`, `output-parse.txt` | The gateway drills' copy and the heraldyx copy, one step each, load and start with the watch list their CronJob sets; every step is a Finding because no gateway answers (exit 1). The heraldyx copy with no watch list is refused before a request (exit 2). |
 
+## A local model fine-tuned for typryx and Felyx, 2026-12-13, proven
+
+Qwen2.5-7B-Instruct (Apache-2.0) fine-tuned with QLoRA on the `train` split of TAIPANBOX/typryx-evalset, in the exact chat messages typryx v0.7.0 sends to an `openai-logprobs` backend (captured byte for byte, 3,000 of 3,000 matching the dataset). London times.
+
+| What | When | On what | Artifact | Scope |
+|---|---|---|---|---|
+| Training | 2026-12-13, 17:30 to 18:01 | AWS eu-central-1b, EC2 spot g5.2xlarge (A10G 24 GB), Deep Learning OSS Nvidia Driver AMI PyTorch 2.7 | private evidence folder `felyx-finetune-2026-12-13` (`ft/run.log`, `ft/train.py`, `cap-all.jsonl`) | 2,141 rows, 2 epochs, 268 steps, 1,816 s; merged and quantised to Q4_K_M, sha256 `b032045fef1a23f8b3fcea1be7e367fea1f9ea9a48a21a96c5ba221c438c6b0b`, Ollama 0.40.22 model id `74c94ca19659` |
+| Both models through typryx | 2026-12-13, about 18:12 to 18:14 | the same host, typryx v0.7.0 built from the tag, Ollama 0.40.22 on the GPU | `bench/metrics-*.txt`, `bench/typryx-*.jsonl` | frozen test (434 rows, sha256 checked): base 68.0% [63.4, 72.2], ECE 0.281, 2 unanswered; tuned 92.9% [90.0, 94.9], ECE 0.020, 0 unanswered |
+| Felyx on both models | 2026-12-13, about 18:14 | genaryx main, `live_bench_against_an_endpoint` through Ollama on the same host | `bench/felyx-*.txt` | 3 cases: cause named right 0 then 1; every cited id real 1 then 3; remedy stops the replay 1 of 1 |
+| Teardown | 2026-12-13, about 19:25 | direct queries | the run log | instance terminated with its volume; key pair, security group and spot request removed; 0 instances, volumes, spot requests and addresses left. About 2.1 hours of spot at USD 0.80/hour |
+
 ## stack-k8s on the current Ubuntu 26.04.1 image on AWS, 2026-11-27, proven
 
 The image the SSM parameter resolved that day, with no `ami_id` pin, after the installers learned the two kernel 7.0 host settings (stack-k8s invariant 98, GOTCHAS 169 and 170, PR #268). Earlier the same day the current image had broken the policy store and the bus owner (stack-k8s #267). London times (UTC).
