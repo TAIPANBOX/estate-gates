@@ -1508,6 +1508,7 @@ MUTATIONS: dict[str, list[tuple[str, callable]]] = {
         lambda r: [
             drop(r, "trailryx/scripts/audit.sh"),
             drop(r, "agent-passport/scripts/version-compatibility.sh"),
+            drop(r, "stack-single/scripts/a-key-speaks-for-one-agent.sh"),
         ] + [drop(r, f"{repo}/scripts/present.sh") for repo in fixture.ESTATE if repo != "architecture"],
     )],
     # ---- C8
