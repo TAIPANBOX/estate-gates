@@ -246,7 +246,8 @@
       "role": "the delegation-token service. Issues RFC 8693 tokens sender-constrained by DPoP, and the revocation list every enforcement point polls, so a delegation can be proved and ended rather than only recorded.",
       "runs": [
         "vouchryx"
-      ]
+      ],
+      "major": 1
     },
     "costcrew": {
       "github": "TAIPANBOX/costcrew",
