@@ -1344,7 +1344,32 @@ WARDRYX_KEYS=$WARDRYX_ADMIN_SECRET:default:admin,$WARDRYX_GATEWAY_SECRET:default
 
 # Ordering Docker after tailscaled is service setup, not a scheduled routine.
 mkdir -p /etc/systemd/system/docker.service.d
-""" + STACK_SINGLE_TOOL_HOLD
+""" + STACK_SINGLE_TOOL_HOLD + r"""
+MINT_DRILL_AGENTS="agent://mockryx.local/rehearsal/notetaker agent://mockryx.local/rehearsal/support-bot"
+MINT_DRILLS_BROKER_AGENTS="agent://mockryx.local/rehearsal/notetaker agent://ungranted.invalid/rehearsal/no-grant"
+mint_key_entry() {
+  printf '{"key_id": "%s"}' "$1"
+}
+mint_map() {
+  printf '%s,\n    %s,\n    ' \
+    "$(mint_key_entry felyx console "agent://$MINT_DOMAIN/genaryx/felyx")" \
+    "$(mint_key_entry agents agents "agent://$MINT_DOMAIN/agents/operator")"
+  mint_key_entry drills drills $MINT_DRILL_AGENTS
+  printf ',\n    %s' "$(mint_key_entry broker broker "agent://$MINT_DOMAIN/agents/operator")"
+  printf ',\n    %s' "$(mint_key_entry costcrew costcrew "agent://$MINT_DOMAIN/costcrew/*")"
+}
+"""
+
+STACK_SINGLE_KEY_GATE = """#!/usr/bin/env bash
+SHARED_OK = {"drills", "drills-broker", "costcrew"}
+"""
+
+K8S_IDENTITY_MINT = r"""# The minted identity map. Sourced by the launchers, not run.
+IDM_SHARED_IDS="drills drills-broker broker costcrew"
+mint_map() {
+  printf '{"units":[],"keys":[{"key_id":"felyx","unit":"console","agents":["agent://%s/genaryx/felyx"]},{"key_id":"drills","unit":"drills","shared":true,"agents":["agent://mockryx.local/*"]},{"key_id":"broker","unit":"broker","shared":true,"agents":["agent://%s/agents/*"]},{"key_id":"costcrew","unit":"costcrew","shared":true,"agents":["agent://%s/costcrew/*"]},{"key_id":"drills-broker","unit":"drills","shared":true,"agents":["agent://mockryx.local/*","agent://ungranted.invalid/rehearsal/*"]},{"key_id":"broker-caller","unit":"broker","agents":["agent://%s/typed-broker"]}%s]}' "$a"
+}
+"""
 
 K8S_BROKER = """---
 apiVersion: apps/v1
@@ -2196,12 +2221,14 @@ func TestWireTypesIsExactlyWhatTheCallSitesProduce(t *testing.T) {}
     "stack-single": {
         "compose.yaml": STACK_SINGLE_COMPOSE,
         "install.sh": STACK_SINGLE_INSTALL,
+        "scripts/a-key-speaks-for-one-agent.sh": STACK_SINGLE_KEY_GATE,
     },
     "stack-k8s": {
         "manifests/10-planes.yaml": K8S_PLANES,
         "manifests/52-tokenfuse-mcp-broker.yaml": K8S_BROKER,
         "install.sh": K8S_INSTALL,
         "lib/tool-hold.sh": K8S_TOOL_HOLD,
+        "lib/identity-mint.sh": K8S_IDENTITY_MINT,
         "manifests/15-policy-store.yaml": K8S_STORE,
         "manifests/20-console.yaml": K8S_CONSOLE,
         "manifests/40-routines.yaml": K8S_ROUTINES,

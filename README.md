@@ -668,6 +668,15 @@ every other run a group of its own (`github.run_id`), because GitHub replaces a 
 with the newer one even when nothing is cancelled. `cancel-in-progress: true`, a missing key, or a group
 keyed on the ref alone fail. No pull-request workflow anywhere reads as measured nothing.
 
+**C31, only four client keys are shared, each narrowed to the agents it serves** (`gates/c31-shared-client-keys.py`).
+tokenfuse refuses a client key that may speak for more than one agent unless its map entry says
+`"shared": true`, so a shared key is the escape hatch. Both launchers mint one key per agent and share
+only `drills`, `drills-broker`, `broker` and `costcrew`, each inside its own namespace. The gate reads
+stack-k8s's minted map and allow-list and stack-single's `mint_key_entry` calls and allow-list, and fails
+on a fifth shared key, on `*`, `agent://*` or a wildcard domain, on an agent outside the key's namespace,
+on a widened allow-list and on a cluster entry with many agents that is not marked shared. A file it
+cannot find reads as measured nothing.
+
 ## Running it
 
 Locally, against the sibling checkouts in the parent directory:
