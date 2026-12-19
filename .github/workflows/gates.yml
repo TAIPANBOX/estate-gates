@@ -104,6 +104,11 @@ jobs:
       # printed it.
       - name: Run every cross-repo gate against fresh clones
         id: gates
+        # C20 reads each repository's releases through `gh api`, which in
+        # Actions answers nothing without a token: the job's own read-only
+        # token is enough for public repositories.
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set +e
           ./run-gates.py --mode clone --cache "$RUNNER_TEMP/clones"
