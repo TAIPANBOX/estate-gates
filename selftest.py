@@ -1508,6 +1508,7 @@ MUTATIONS: dict[str, list[tuple[str, callable]]] = {
         lambda r: [
             drop(r, "trailryx/scripts/audit.sh"),
             drop(r, "agent-passport/scripts/version-compatibility.sh"),
+            drop(r, "stack-single/scripts/a-key-speaks-for-one-agent.sh"),
         ] + [drop(r, f"{repo}/scripts/present.sh") for repo in fixture.ESTATE if repo != "architecture"],
     )],
     # ---- C8
@@ -3452,6 +3453,73 @@ MUTATIONS: dict[str, list[tuple[str, callable]]] = {
         (
             "stack-single loses install.sh",
             lambda r: drop(r, "stack-single/install.sh"),
+        ),
+    ],
+    # ---- C31
+    "c31.not-allowed": [
+        (
+            "stack-k8s marks a fifth key shared",
+            lambda r: edit(r, "stack-k8s/lib/identity-mint.sh", '{"key_id":"broker-caller","unit":"broker","agents"', '{"key_id":"broker-caller","unit":"broker","shared":true,"agents"'),
+        ),
+        (
+            "stack-single's felyx names two agents, so it becomes shared",
+            lambda r: edit(r, "stack-single/install.sh", '"agent://$MINT_DOMAIN/genaryx/felyx")', '"agent://$MINT_DOMAIN/genaryx/felyx" "agent://$MINT_DOMAIN/genaryx/other")'),
+        ),
+    ],
+    "c31.too-wide": [
+        (
+            "the costcrew key grows to every agent of the domain",
+            lambda r: edit(r, "stack-k8s/lib/identity-mint.sh", '"agent://%s/costcrew/*"', '"agent://%s/*"'),
+        ),
+        (
+            "the drills' key names every agent",
+            lambda r: edit(r, "stack-k8s/lib/identity-mint.sh", '"shared":true,"agents":["agent://mockryx.local/*"]', '"shared":true,"agents":["agent://*"]'),
+        ),
+        (
+            "stack-single's costcrew names a wildcard domain",
+            lambda r: edit(r, "stack-single/install.sh", '"agent://$MINT_DOMAIN/costcrew/*"', '"agent://*/costcrew/*"'),
+        ),
+        (
+            "stack-single's drills-broker reaches a domain it may not",
+            lambda r: edit(r, "stack-single/install.sh", "agent://ungranted.invalid/rehearsal/no-grant", "agent://prod.example/agents/ops"),
+        ),
+    ],
+    "c31.allow-list-wider": [
+        (
+            "stack-k8s allows a fifth shared id",
+            lambda r: edit(r, "stack-k8s/lib/identity-mint.sh", 'IDM_SHARED_IDS="drills drills-broker broker costcrew"', 'IDM_SHARED_IDS="drills drills-broker broker costcrew agents"'),
+        ),
+        (
+            "stack-single's gate allows a fifth shared id",
+            lambda r: edit(r, "stack-single/scripts/a-key-speaks-for-one-agent.sh", '"costcrew"}', '"costcrew", "agents"}'),
+        ),
+    ],
+    "c31.unmarked-many": [(
+        "a cluster key names two agents and says nothing of shared",
+        lambda r: edit(r, "stack-k8s/lib/identity-mint.sh", '{"key_id":"felyx","unit":"console","agents":["agent://%s/genaryx/felyx"]}', '{"key_id":"felyx","unit":"console","agents":["agent://%s/genaryx/felyx","agent://%s/genaryx/b"]}'),
+    )],
+    "c31.anchor-missing": [
+        (
+            "stack-k8s loses its allow-list",
+            lambda r: edit(r, "stack-k8s/lib/identity-mint.sh", "IDM_SHARED_IDS=", "IDM_SHARED_LIST="),
+        ),
+        (
+            "stack-single loses the drills-broker list",
+            lambda r: edit(r, "stack-single/install.sh", "MINT_DRILLS_BROKER_AGENTS=", "MINT_DRILLS_BROKER_LIST="),
+        ),
+        (
+            "stack-single's gate loses SHARED_OK",
+            lambda r: edit(r, "stack-single/scripts/a-key-speaks-for-one-agent.sh", "SHARED_OK =", "SHARED_SET ="),
+        ),
+    ],
+    "c31.file-missing": [
+        (
+            "stack-k8s loses lib/identity-mint.sh",
+            lambda r: drop(r, "stack-k8s/lib/identity-mint.sh"),
+        ),
+        (
+            "stack-single's gate is gone",
+            lambda r: drop(r, "stack-single/scripts/a-key-speaks-for-one-agent.sh"),
         ),
     ],
     # ---- C28

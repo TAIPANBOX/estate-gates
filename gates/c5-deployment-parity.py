@@ -215,6 +215,11 @@ SERVICE_KIND = {
     # of this dict is what tells the check a name is one it knows, so a plane
     # absent from here is refused rather than compared against nothing.
     "vouchryx": "vouchryx",
+    # stack-single, behind the profile `peer-sync` since v1.18.0: the carrier that fetches a
+    # peer site's signed revocation list for vouchryx 1.0, from vouchryx's own image. Folded into
+    # `vouchryx` like `costcrew-init` into `costcrew`: one component's other process, not a
+    # component of its own. @claude 2026-12-19.
+    "vouchryx-peer-sync": "vouchryx",
     # Same shape as vouchryx: an estate APP rather than a plane, behind an
     # opt-in in every launcher that carries it. stack-up registered it first
     # (--with-finops), stack-k8s applies it from `49-costcrew.yaml` outside the
