@@ -195,6 +195,10 @@
         "tokenfuse:openai.gpt-oss-120b-1:0",
         "tokenfuse:openai.gpt-oss-20b",
         "tokenfuse:openai.gpt-oss-20b-1:0",
+        "tokenfuse:us.amazon.nova-2-lite-v1:0",
+        "tokenfuse:us.amazon.nova-lite-v1:0",
+        "tokenfuse:us.amazon.nova-micro-v1:0",
+        "tokenfuse:us.amazon.nova-pro-v1:0",
         "verdryx:amazon.nova-2-lite-v1:0",
         "verdryx:amazon.nova-lite-v1:0",
         "verdryx:amazon.nova-micro-v1:0",
@@ -207,11 +211,15 @@
         "verdryx:openai.gpt-oss-120b",
         "verdryx:openai.gpt-oss-120b-1:0",
         "verdryx:openai.gpt-oss-20b",
-        "verdryx:openai.gpt-oss-20b-1:0"
+        "verdryx:openai.gpt-oss-20b-1:0",
+        "verdryx:us.amazon.nova-2-lite-v1:0",
+        "verdryx:us.amazon.nova-lite-v1:0",
+        "verdryx:us.amazon.nova-micro-v1:0",
+        "verdryx:us.amazon.nova-pro-v1:0"
       ],
       "why": "Amazon Nova and OpenAI's gpt-oss on Amazon Bedrock are priced on AWS's own price list (Bedrock in eu-central-1, read from the AWS Price List file published 2026-12-04), which this gate does not read. resolve() names no vendor for an amazon. or openai.gpt-oss id, so no vendor price is compared with them. Re-derive: resolve() returns no target for each id. A reader for AWS's price list would judge them and make this entry stale.",
       "recorded": "2026-12-10",
-      "provenance": "@claude 2026-12-10: the rows tokenfuse#566 and its verdryx mirror (verdryx#83) added for Bedrock in Frankfurt; a reading of the gate's resolve() and of the sources it reads, not a decision of the repository's owner."
+      "provenance": "@claude 2026-12-10: the rows tokenfuse#566 and its verdryx mirror (verdryx#83) added for Bedrock in Frankfurt; a reading of the gate's resolve() and of the sources it reads, not a decision of the repository's owner. @claude 2026-12-19: the us. cross-region ids, which the same price books later added, joined this entry for the same reason."
     },
     "not-judged-cause:alias-without-vendor-id": {
       "rows": [
