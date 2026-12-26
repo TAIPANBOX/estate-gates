@@ -55,6 +55,14 @@ Feature: Every night, the main branch of every repository is read for known vuln
     Then the file is a FINDING naming the package, the version and the fix
     Because pip-audit is what the Python repositories run, and a pinned file is read as it is
 
+  @scan:py-ignore-in-a-script-the-workflow-runs-is-honoured
+  Scenario: A repository accepts an advisory in a script its workflow runs
+    Given two repositories pin the same vulnerable package and hold the same script that accepts its advisory
+    And only one of them runs that script from a workflow
+    When the scan runs
+    Then the one that runs it is no FINDING for that advisory, and the other one is
+    Because an acceptance lives where the repository's own check reads it, and a script nothing runs accepts nothing
+
   @scan:clean-modules-are-clean
   Scenario: Modules with nothing to find are clean
     Given a Go module and a Rust lock file that carry no advisory

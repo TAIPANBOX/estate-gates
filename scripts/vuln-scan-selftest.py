@@ -46,6 +46,7 @@ CASES = (
     "go-imported-but-not-called-is-clean",
     "js-lockfile-vulnerable-package-is-a-finding",
     "py-requirements-vulnerable-pin-is-a-finding",
+    "py-ignore-in-a-script-the-workflow-runs-is-honoured",
     "clean-modules-are-clean",
     "nested-lockfiles-are-scanned",
     "no-manifest-and-no-declaration-could-not-measure",
@@ -70,6 +71,15 @@ CLEAN_MAIN = "package main\n\nfunc main() {{}}\n"
 #   x/text v0.3.5     GO-2021-0113, symbols language.Parse and friends
 #   lodash 4.17.15    GHSA-35jh-r3h4-6jhm and others
 #   Django 2.2.0      PYSEC/GHSA records
+#   idna 3.6          CVE-2024-3651
+# A repository that keeps its accepted ids in a script its workflows share.
+AUDIT_SCRIPT = """#!/usr/bin/env bash
+# --ignore-vuln CVE-0000-0000 in a comment accepts nothing
+exec pip-audit --skip-editable \\
+  --ignore-vuln CVE-2024-3651
+"""
+AUDIT_WORKFLOW = "jobs:\n  security:\n    steps:\n      - run: {run}\n"
+
 CARGO_LOCK_BAD = """version = 3
 
 [[package]]
@@ -168,6 +178,12 @@ def build_repo(root: pathlib.Path, name: str) -> None:
         _write(d / "web" / "package-lock.json", json.dumps(PACKAGE_LOCK_BAD, indent=2) + "\n")
     elif name == "pybad":
         _write(d / "requirements.txt", "django==2.2.0\n")
+    elif name in ("pyaccepts", "pyunused"):
+        # The same pin and the same script; only pyaccepts' workflow runs it.
+        _write(d / "requirements.txt", "idna==3.6\n")
+        _write(d / "scripts" / "pip-audit.sh", AUDIT_SCRIPT)
+        run = "./scripts/pip-audit.sh" if name == "pyaccepts" else "pip-audit --skip-editable"
+        _write(d / ".github" / "workflows" / "ci.yml", AUDIT_WORKFLOW.format(run=run))
     elif name == "empty":
         _write(d / "README.md", "nothing here that any scanner reads\n")
     elif name == "declared":
@@ -255,6 +271,15 @@ def table() -> dict[str, Case]:
             ["pybad"],
             1,
             [r"^FINDING\s+pybad\s+py\s+requirements\.txt\s.*(?i:django)@2\.2\.0"],
+        ),
+        Case(
+            "py-ignore-in-a-script-the-workflow-runs-is-honoured",
+            ["pyaccepts", "pyunused"],
+            1,
+            [r"^FINDING\s+pyunused\s+py\s+requirements\.txt\s.*(CVE-2024-3651|PYSEC-2024-60|GHSA-jjg7-2v4v-x38h) idna@3\.6",
+             r"\spyaccepts\s.*accepts CVE-2024-3651"],
+            [r"\spyaccepts\s.*(PYSEC-2024-60|GHSA-jjg7-2v4v-x38h|CVE-2024-3651 idna)",
+             r"\spyunused\s.*accepts", r"^COULD NOT MEASURE", r"CVE-0000-0000"],
         ),
         Case(
             "clean-modules-are-clean",

@@ -814,7 +814,9 @@ PRODUCERS: dict[str, dict] = {
         "owns": ["idryx"],
     },
     "keyryx": {
-        "writer": ("internal/witness/witness.go", "event.NewChainedWriter"),
+        # One open for both writers since keyryx#61: the witness and custody
+        # both call announce.OpenOwn, and the chained writer is made there.
+        "writer": ("internal/announce/bus.go", "event.NewChainedWriter"),
         "extract": _keyryx,
         "owns": ["keyryx"],
     },

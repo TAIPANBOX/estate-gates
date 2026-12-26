@@ -35,8 +35,9 @@ means the next pull request there is red too:
                 with every extra (pip install --dry-run, nothing is installed)
                 and the pinned result is read. uv.lock, poetry.lock and
                 Pipfile.lock go to osv-scanner. The `--ignore-vuln` ids a
-                repository's own workflow passes to pip-audit are passed here
-                too, and printed.
+                repository's own workflow passes to pip-audit, itself or in
+                the repository's script it runs, are passed here too, and
+                printed.
   JavaScript    osv-scanner over package-lock.json, npm-shrinkwrap.json,
                 pnpm-lock.yaml and yarn.lock.
 
@@ -346,16 +347,35 @@ def osv_rows(repo: str, eco: str, root: pathlib.Path, lock: str, tools: Tools) -
     return Row(repo, eco, lock, CLEAN, f"osv-scanner {PINS['osv-scanner']}, {count} packages")
 
 
+IGNORE_VULN = r"--ignore-vuln[ =]+([A-Za-z0-9-]+)"
+
+
 def pip_ignores(root: pathlib.Path) -> list[str]:
-    """The ids a repository's own workflow passes to pip-audit, read from it."""
+    """The ids a repository's own workflow passes to pip-audit.
+
+    Read from the workflow line itself, or from the repository's own shell
+    script the workflow runs instead (engram keeps the ids and their reasons in
+    scripts/pip-audit.sh, shared by two workflows). A script no workflow runs
+    accepts nothing, and neither does a comment.
+    """
     ids: list[str] = []
+    scripts: set[pathlib.Path] = set()
+    base = root.resolve()
     wf = root / ".github" / "workflows"
     if wf.is_dir():
         for f in sorted(wf.iterdir()):
             if f.suffix in (".yml", ".yaml"):
                 for ln in f.read_text(encoding="utf-8", errors="replace").splitlines():
                     if "pip-audit" in ln and not ln.lstrip().startswith("#"):
-                        ids += re.findall(r"--ignore-vuln[ =]+([A-Za-z0-9-]+)", ln)
+                        ids += re.findall(IGNORE_VULN, ln)
+                        for name in re.findall(r"(?<![\w./-])(?:\./)?([\w-][\w./-]*\.sh)\b", ln):
+                            script = (root / name).resolve()
+                            if script.is_relative_to(base) and script.is_file():
+                                scripts.add(script)
+    for script in sorted(scripts):
+        for ln in script.read_text(encoding="utf-8", errors="replace").splitlines():
+            if not ln.lstrip().startswith("#"):
+                ids += re.findall(IGNORE_VULN, ln)
     return sorted(set(ids))
 
 

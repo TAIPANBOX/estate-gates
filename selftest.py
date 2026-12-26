@@ -2194,6 +2194,13 @@ MUTATIONS: dict[str, list[tuple[str, callable]]] = {
             ),
         ),
         (
+            "keyryx's shared open stops making a chained writer",
+            lambda r: edit(
+                r, "keyryx/internal/announce/bus.go",
+                "event.NewChainedWriter(path)", "event.OpenWriter(path)"
+            ),
+        ),
+        (
             "the on-box verifier stops opening a chained writer",
             lambda r: edit(
                 r, "agent-stack-go/cmd/agent-conform/watchdir.go",
