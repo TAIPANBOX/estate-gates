@@ -797,8 +797,16 @@ func (t *tick) observe() {
 	t.find(CheckpointUnsign, false, nil)
 	t.find(RootMissing, false, nil)
 	t.find(RootEquivocated, false, nil)
-	w, _ := event.NewChainedWriter("keyryx.ndjson")
+	w, _ := announce.OpenOwn("keyryx.ndjson")
 	_ = w
+}
+"""
+
+KEYRYX_BUS_GO = """package announce
+
+// The one place keyryx opens its stream, for the witness and custody (fixture).
+func OpenOwn(path string) (*event.ChainedWriter, error) {
+	return event.NewChainedWriter(path)
 }
 """
 
@@ -2246,6 +2254,7 @@ func TestWireTypesIsExactlyWhatTheCallSitesProduce(t *testing.T) {}
         "README.md": "# keyryx (fixture)\n\nA delegation chain that is not proven is refused.\n",
         "internal/witness/witness.go": KEYRYX_WITNESS_GO,
         "internal/announce/announce.go": KEYRYX_ANNOUNCE_GO,
+        "internal/announce/bus.go": KEYRYX_BUS_GO,
         "internal/api/api.go": KEYRYX_API_GO,
     },
     "bank-in-a-box": {"README.md": "# bank-in-a-box\n"},
