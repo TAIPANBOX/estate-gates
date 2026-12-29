@@ -210,6 +210,40 @@ class Estate:
             raise Missing(f"{repo}:{relpath} does not exist ({path})")
         return path.read_bytes()
 
+    def has_commit(self, repo: str, rev: str) -> bool:
+        """Whether `rev` names a commit this run can read in `repo`.
+
+        A clone is one commit deep, so a commit named by a file in another
+        repository is usually not there: it is fetched by name first. One the
+        remote does not have stays unknown, which the caller reports as red.
+        """
+        directory = self.dir_of(repo)
+        probe = ["git", "-C", str(directory), "cat-file", "-e", f"{rev}^{{commit}}"]
+        if subprocess.run(probe, capture_output=True).returncode == 0:
+            return True
+        if self.mode != "clone":
+            return False
+        subprocess.run(
+            ["git", "-C", str(directory), "fetch", "--quiet", "--depth", "1", "origin", rev],
+            capture_output=True,
+        )
+        return subprocess.run(probe, capture_output=True).returncode == 0
+
+    def read_bytes_at(self, repo: str, rev: str, relpath: str) -> bytes:
+        """One file as a commit or tag of `repo` holds it, in every mode."""
+        if not self.has_commit(repo, rev):
+            raise Missing(f"{repo} has no commit {rev} this run can read")
+        proc = subprocess.run(
+            ["git", "-C", str(self.dir_of(repo)), "show", f"{rev}:{relpath}"],
+            capture_output=True,
+        )
+        if proc.returncode != 0:
+            raise Missing(
+                f"{repo}:{relpath} does not exist at {rev} "
+                f"({proc.stderr.decode('utf-8', 'replace').strip()})"
+            )
+        return proc.stdout
+
     def exists(self, repo: str, relpath: str) -> bool:
         try:
             self.read_bytes(repo, relpath)

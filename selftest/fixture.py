@@ -2073,6 +2073,49 @@ jobs:
 """
 
 
+# C33: tokenfuse publishes one outcome data set; verdryx and costcrew copy it
+# byte for byte and name, in SOURCE, the commit it came from and a sha256 per file.
+OUTCOME_FILES = {
+    "calls.parquet": "PAR1 fixture rows\n",
+    "expected.json": '{"outcomes": []}\n',
+    "export-default.csv": "BilledCost,x_outcome\n0.01,case_resolved\n",
+}
+
+
+def _sha(text: str) -> str:
+    import hashlib
+
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def render_verdryx_parity(root) -> dict[str, str]:
+    """verdryx's copy, in verdryx's SOURCE form."""
+    names = ("calls.parquet", "expected.json")
+    source = (
+        "# Byte-for-byte copies of tokenfuse's shared outcome data set.\n"
+        "repository: TAIPANBOX/tokenfuse\n"
+        f"commit: {_head(root, 'tokenfuse')}\n"
+        "path: contracts/fixtures/outcomes\n"
+        + "".join(f"sha256: {_sha(OUTCOME_FILES[n])}  {n}\n" for n in names)
+    )
+    return {"tests/parity/SOURCE": source, **{f"tests/parity/{n}": OUTCOME_FILES[n] for n in names}}
+
+
+def render_costcrew_parity(root) -> dict[str, str]:
+    """costcrew's copy, in costcrew's SOURCE form."""
+    names = ("export-default.csv", "expected.json")
+    at = "internal/finops/testdata/parity"
+    source = (
+        "Published by TokenFuse; copied byte for byte. Do not edit.\n\n"
+        "repository: https://github.com/TAIPANBOX/tokenfuse\n"
+        f"commit: {_head(root, 'tokenfuse')}\n"
+        "path: contracts/fixtures/outcomes\n\n"
+        "sha256 of each file:\n"
+        + "".join(f"{_sha(OUTCOME_FILES[n])}  {n}\n" for n in names)
+    )
+    return {f"{at}/SOURCE": source, **{f"{at}/{n}": OUTCOME_FILES[n] for n in names}}
+
+
 ESTATE: dict[str, dict] = {
     "agent-passport": {
         "scripts/version-compatibility.sh": VERSION_COMPAT_SH,
@@ -2127,8 +2170,11 @@ ESTATE: dict[str, dict] = {
         "crates/gateway/src/wardryx.rs": WARDRYX_RS,
         ".github/workflows/release.yml": RELEASE_WORKFLOW_YML,
         ".github/workflows/sign.yml": SIGN_WORKFLOW_YML,
+        **{f"contracts/fixtures/outcomes/{n}": body for n, body in OUTCOME_FILES.items()},
+        "_tags": ["v0.38.0"],
     },
     "verdryx": {
+        "_render": render_verdryx_parity,
         "verdryx/costper.py": COSTPER_PY,
         "verdryx/pricing.py": PRICING_PY,
         "verdryx/events.py": VERDRYX_EVENTS_PY,
@@ -2181,6 +2227,7 @@ ESTATE: dict[str, dict] = {
     # and the test whose absence would turn the list back into somebody's
     # memory.
     "costcrew": {
+        "_render": render_costcrew_parity,
         # The second manifest in the fixture, because a check with exactly one
         # subject cannot tell "they all agree" from "there is only one".
         "components.json": """{
