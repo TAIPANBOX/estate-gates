@@ -677,6 +677,16 @@ on a fifth shared key, on `*`, `agent://*` or a wildcard domain, on an agent out
 on a widened allow-list and on a cluster entry with many agents that is not marked shared. A file it
 cannot find reads as measured nothing.
 
+**C32, the two tables of image signers agree** (`gates/c32-image-signer-tables.py`).
+Decided on 2026-12-29, paraphrased: an image is accepted only on the signature of the workflow of its
+own repository. stack-single's `install.sh` holds the table `IMAGE_SIGNERS` and stack-k8s's
+`policy/image-policy.yaml` holds one ClusterImagePolicy per repository, and each repository's gate holds
+its own copy. For every image name both list, the signing repository and the workflow must be the same,
+whether the identity is written as a regexp, a prefix or an exact URL. A row or an identity the gate
+cannot read is red with its line, a second signer on one side is a difference, and a missing file, an
+empty table or no common name is measured nothing. A name only one side lists is printed and is not a
+fault. The ref and the OIDC issuer of an identity, and what the registry actually carries, are not read.
+
 ## Running it
 
 Locally, against the sibling checkouts in the parent directory:

@@ -92,6 +92,10 @@ Only a docstring line changed after that run.
 @measured `./selftest.py` on forge, exit 0, 2026-11-07, on feat/tool-hold-tails: 361 entries in MUTATIONS over
 191 FAIL paths across 27 gates. The fourteen entries and six finding ids of C27 are this change's.
 
+`@claude` 2026-12-29: C32 adds nineteen entries in MUTATIONS and six finding ids (c32.signer-differs,
+c32.unreadable, c32.anchor-missing, c32.table-empty, c32.no-common, c32.file-missing), and one non-fault
+outside them, `reordered_signer_tables_pass`.
+
 WHAT THIS DOES NOT PROVE
 
 That the fixture still looks like the real estate. It cannot: the fixture is
@@ -3462,6 +3466,104 @@ MUTATIONS: dict[str, list[tuple[str, callable]]] = {
             lambda r: drop(r, "stack-single/install.sh"),
         ),
     ],
+    # ---- C32
+    "c32.signer-differs": [
+        (
+            "stack-single names another repository in one row",
+            lambda r: edit(r, "stack-single/install.sh", "tokenfuse tokenfuse release.yml", "tokenfuse wardryx release.yml"),
+        ),
+        (
+            "stack-k8s names another workflow in one row",
+            lambda r: edit(r, "stack-k8s/policy/image-policy.yaml", "tunnel-images\\.yml", "release\\.yml"),
+        ),
+        (
+            "an exact identity names another repository",
+            lambda r: edit(r, "stack-k8s/policy/image-policy.yaml", "TAIPANBOX/wardryx/.github", "TAIPANBOX/idryx/.github"),
+        ),
+        (
+            "stack-single composes every identity in another account",
+            lambda r: edit(r, "stack-single/install.sh", "/TAIPANBOX/%s/", "/elsewhere/%s/"),
+        ),
+        (
+            # Either identity admits, so a second one widens who may sign.
+            "stack-k8s adds a second signer to one image",
+            lambda r: edit(
+                r,
+                "stack-k8s/policy/image-policy.yaml",
+                "            subject: \"https://github.com/TAIPANBOX/wardryx/",
+                "            subject: \"https://github.com/TAIPANBOX/idryx/.github/workflows/release.yml@refs/tags/v1\"\n          - issuer: https://token.actions.githubusercontent.com\n            subject: \"https://github.com/TAIPANBOX/wardryx/",
+            ),
+        ),
+    ],
+    "c32.unreadable": [
+        (
+            "a stack-single row loses its workflow",
+            lambda r: edit(r, "stack-single/install.sh", "wardryx wardryx release.yml", "wardryx wardryx"),
+        ),
+        (
+            "stack-single lists one image twice with two signers",
+            lambda r: edit(r, "stack-single/install.sh", "wardryx wardryx release.yml", "wardryx wardryx release.yml\nwardryx idryx release.yml"),
+        ),
+        (
+            "an identity accepts any repository",
+            lambda r: edit(r, "stack-k8s/policy/image-policy.yaml", "TAIPANBOX/tokenfuse/", "TAIPANBOX/.*/"),
+        ),
+        (
+            "an identity takes an alternative",
+            lambda r: edit(r, "stack-k8s/policy/image-policy.yaml", "[A-Za-z0-9._+-]*$'", "[A-Za-z0-9._+-]*$|.*'"),
+        ),
+        (
+            "an identity has no subject",
+            lambda r: edit(r, "stack-k8s/policy/image-policy.yaml", "            subject: \"https", "            url: \"https"),
+        ),
+        (
+            "a glob covers every image",
+            lambda r: edit(r, "stack-k8s/policy/image-policy.yaml", "ghcr.io/taipanbox/qryx@sha256:*", "ghcr.io/taipanbox/**"),
+        ),
+        (
+            "an image of ours is admitted without a signature",
+            lambda r: edit(r, "stack-k8s/policy/image-policy.yaml", "index.docker.io/library/postgres@sha256:a0aa83bb", "ghcr.io/taipanbox/qryx@sha256:*"),
+        ),
+    ],
+    "c32.anchor-missing": [
+        (
+            "the table is renamed in stack-single",
+            lambda r: edit(r, "stack-single/install.sh", "IMAGE_SIGNERS='", "SIGNERS='"),
+        ),
+        (
+            "the function that reads the table is renamed",
+            lambda r: edit(r, "stack-single/install.sh", "image_signer_for() {", "signer_of() {"),
+        ),
+    ],
+    "c32.table-empty": [
+        (
+            "stack-single's table is emptied",
+            lambda r: edit(
+                r,
+                "stack-single/install.sh",
+                "wardryx wardryx release.yml\ntokenfuse tokenfuse release.yml\nstack-wg stack-k8s tunnel-images.yml\nagent-conform agent-stack-go release.yml\n",
+                "",
+            ),
+        ),
+        (
+            "stack-k8s's policy file holds no policy",
+            lambda r: (r / "stack-k8s/policy/image-policy.yaml").write_text("# nothing\n", encoding="utf-8"),
+        ),
+    ],
+    "c32.no-common": [(
+        "the two tables share no image name",
+        lambda r: edit(r, "stack-k8s/policy/image-policy.yaml", "ghcr.io/taipanbox/", "ghcr.io/taipanbox/other-", every=True),
+    )],
+    "c32.file-missing": [
+        (
+            "stack-k8s loses policy/image-policy.yaml",
+            lambda r: drop(r, "stack-k8s/policy/image-policy.yaml"),
+        ),
+        (
+            "stack-single loses install.sh",
+            lambda r: drop(r, "stack-single/install.sh"),
+        ),
+    ],
     # ---- C31
     "c31.not-allowed": [
         (
@@ -4061,6 +4163,24 @@ MUTATIONS: dict[str, list[tuple[str, callable]]] = {
 }
 
 
+def reordered_signer_tables_pass(base: pathlib.Path, work: pathlib.Path, registry: pathlib.Path, expectations: pathlib.Path) -> list[str]:
+    """C32 compares what the two tables say, not their order: another order passes."""
+    case = fresh_copy(base, work, 901)
+    edit(
+        case,
+        "stack-single/install.sh",
+        "wardryx wardryx release.yml\ntokenfuse tokenfuse release.yml\n",
+        "tokenfuse tokenfuse release.yml\nwardryx wardryx release.yml\n",
+    )
+    policy = case / "stack-k8s/policy/image-policy.yaml"
+    head, *docs = policy.read_text(encoding="utf-8").split("---\n")
+    policy.write_text(head + "".join("---\n" + d for d in reversed(docs)), encoding="utf-8")
+    seen, verdicts, out = run_checks(case, registry, expectations)
+    if "C32=" + E.OK not in verdicts:
+        return [f"C32 is not clean on two tables that only changed order: {verdicts}"]
+    return []
+
+
 # ----------------------------------------------------- reading the gates' AST
 
 
@@ -4257,6 +4377,10 @@ def main() -> int:
                             f"that failure, which makes it a label for that case "
                             f"rather than a check of it."
                         )
+
+        # -- 2b. C32 passes a harmless reorder ------------------------------
+        if not problems:
+            problems += reordered_signer_tables_pass(base, work, registry, expectations)
 
         # -- 4. an unreadable repository is not a pass ----------------------
         #
