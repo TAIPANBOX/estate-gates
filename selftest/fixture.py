@@ -1336,6 +1336,94 @@ K8S_TOOL_HOLD = "# The tool hold. Sourced by the launchers, not run.\n\n" + TOOL
 }
 """
 
+# C32: who may sign each image. A comment and another order than the cluster's are
+# non-faults, so the baseline shows both being read past.
+STACK_SINGLE_SIGNERS = r"""
+IMAGE_SIGNERS='
+wardryx wardryx release.yml
+tokenfuse tokenfuse release.yml
+stack-wg stack-k8s tunnel-images.yml
+agent-conform agent-stack-go release.yml
+'
+image_signer_for() { # REF
+  local name repo wf
+  while read -r name repo wf; do
+    [ "$name" = "${1##*/}" ] || continue
+    printf '^https://github\\.com/TAIPANBOX/%s/\\.github/workflows/%s@refs/tags/v[0-9][A-Za-z0-9._+-]*$\n' "$repo" "${wf//./\\.}"
+    return 0
+  done <<<"$IMAGE_SIGNERS"
+  return 1
+}
+"""
+
+K8S_IMAGE_POLICY = r"""# One ClusterImagePolicy per repository.
+---
+apiVersion: policy.sigstore.dev/v1beta1
+kind: ClusterImagePolicy
+metadata:
+  name: taipanbox-tokenfuse
+spec:
+  mode: enforce
+  images:
+    - glob: "ghcr.io/taipanbox/tokenfuse@sha256:*"
+  authorities:
+    - keyless:
+        url: https://fulcio.sigstore.dev
+        identities:
+          - issuer: https://token.actions.githubusercontent.com
+            subjectRegExp: '^https://github\.com/TAIPANBOX/tokenfuse/\.github/workflows/release\.yml@refs/tags/v[0-9][A-Za-z0-9._+-]*$'
+---
+apiVersion: policy.sigstore.dev/v1beta1
+kind: ClusterImagePolicy
+metadata:
+  name: taipanbox-wardryx
+spec:
+  images:
+    - glob: "ghcr.io/taipanbox/wardryx@sha256:*"
+  authorities:
+    - keyless:
+        identities:
+          - issuer: https://token.actions.githubusercontent.com
+            subject: "https://github.com/TAIPANBOX/wardryx/.github/workflows/release.yml@refs/tags/v1.0.0"
+---
+apiVersion: policy.sigstore.dev/v1beta1
+kind: ClusterImagePolicy
+metadata:
+  name: taipanbox-tunnel
+spec:
+  images:
+    - glob: "ghcr.io/taipanbox/stack-wg@sha256:*"
+  authorities:
+    - keyless:
+        identities:
+          - issuer: https://token.actions.githubusercontent.com
+            subjectRegExp: '^https://github\.com/TAIPANBOX/stack-k8s/\.github/workflows/tunnel-images\.yml@refs/tags/v'
+---
+apiVersion: policy.sigstore.dev/v1beta1
+kind: ClusterImagePolicy
+metadata:
+  name: taipanbox-qryx
+spec:
+  images:
+    - glob: "ghcr.io/taipanbox/qryx@sha256:*"
+  authorities:
+    - keyless:
+        identities:
+          - issuer: https://token.actions.githubusercontent.com
+            subjectRegExp: '^https://github\.com/TAIPANBOX/qryx/\.github/workflows/release\.yml@refs/tags/v[0-9][A-Za-z0-9._+-]*$'
+---
+apiVersion: policy.sigstore.dev/v1beta1
+kind: ClusterImagePolicy
+metadata:
+  name: upstream-pinned
+spec:
+  images:
+    - glob: "index.docker.io/library/postgres@sha256:a0aa83bb"
+  authorities:
+    - static:
+        action: pass
+"""
+
 STACK_SINGLE_INSTALL = """#!/usr/bin/env bash
 # stack-single installer.
 
@@ -1352,7 +1440,7 @@ WARDRYX_KEYS=$WARDRYX_ADMIN_SECRET:default:admin,$WARDRYX_GATEWAY_SECRET:default
 
 # Ordering Docker after tailscaled is service setup, not a scheduled routine.
 mkdir -p /etc/systemd/system/docker.service.d
-""" + STACK_SINGLE_TOOL_HOLD + r"""
+""" + STACK_SINGLE_TOOL_HOLD + STACK_SINGLE_SIGNERS + r"""
 MINT_DRILL_AGENTS="agent://mockryx.local/rehearsal/notetaker agent://mockryx.local/rehearsal/support-bot"
 MINT_DRILLS_BROKER_AGENTS="agent://mockryx.local/rehearsal/notetaker agent://ungranted.invalid/rehearsal/no-grant"
 mint_key_entry() {
@@ -2236,6 +2324,7 @@ func TestWireTypesIsExactlyWhatTheCallSitesProduce(t *testing.T) {}
         "manifests/52-tokenfuse-mcp-broker.yaml": K8S_BROKER,
         "install.sh": K8S_INSTALL,
         "lib/tool-hold.sh": K8S_TOOL_HOLD,
+        "policy/image-policy.yaml": K8S_IMAGE_POLICY,
         "lib/identity-mint.sh": K8S_IDENTITY_MINT,
         "manifests/15-policy-store.yaml": K8S_STORE,
         "manifests/20-console.yaml": K8S_CONSOLE,
