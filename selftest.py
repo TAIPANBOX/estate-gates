@@ -96,6 +96,10 @@ Only a docstring line changed after that run.
 c32.unreadable, c32.anchor-missing, c32.table-empty, c32.no-common, c32.file-missing), and one non-fault
 outside them, `reordered_signer_tables_pass`.
 
+`@claude` 2026-12-29: C33 adds seventeen entries in MUTATIONS and nine finding ids (c33.*), and outside them
+`outcome_copies_from_an_old_commit_pass`, `outcome_copies_without_a_repository_are_not_clean` and
+`a_shallow_clone_reads_the_named_commit`.
+
 WHAT THIS DOES NOT PROVE
 
 That the fixture still looks like the real estate. It cannot: the fixture is
@@ -588,6 +592,45 @@ def undeclared_not_judged_is_counted(
             f"with the number 1. The summary ends:\n{out[-600:]}"
         )
     return problems
+
+
+def _release(root: pathlib.Path, repo: str, tag: str) -> None:
+    """Commit what the case staged in a fixture repository and tag it."""
+    git(root / repo, "add", "-A")
+    git(root / repo, "commit", "--quiet", "-m", "release")
+    git(root / repo, "tag", tag)
+
+
+def _release_changed(root: pathlib.Path, tag: str, rel: str = "expected.json") -> None:
+    """tokenfuse changes one published fixture file and releases it."""
+    p = root / "tokenfuse/contracts/fixtures/outcomes" / rel
+    p.write_text(p.read_text(encoding="utf-8") + "changed\n", encoding="utf-8")
+    _release(root, "tokenfuse", tag)
+
+
+def _source_commit_line(root: pathlib.Path, repo: str, new: str) -> None:
+    path = root / repo / _SOURCES[repo]
+    text = path.read_text(encoding="utf-8")
+    text, n = re.subn(r"^commit: .*$", new, text, count=1, flags=re.M)
+    if not n:
+        raise AssertionError(f"selftest mutation is stale: no commit line in {repo}'s SOURCE")
+    path.write_text(text, encoding="utf-8")
+
+
+_SOURCES = {
+    "verdryx": "tests/parity/SOURCE",
+    "costcrew": "internal/finops/testdata/parity/SOURCE",
+}
+
+
+def _changed_copy(root: pathlib.Path, repo: str, rel: str, extra: str) -> None:
+    """A copy changed, its own SOURCE hash changed with it: the repository's own
+    test would pass, and only the comparison with tokenfuse can see it."""
+    d = root / repo / _SOURCES[repo].rsplit("/", 1)[0]
+    before = (d / rel).read_text(encoding="utf-8")
+    (d / rel).write_text(before + extra, encoding="utf-8")
+    old = fixture._sha(before)
+    edit(root, f"{repo}/{_SOURCES[repo]}", old, fixture._sha(before + extra))
 
 
 def fired(seen: dict[str, str], ident: str) -> bool:
@@ -3466,6 +3509,66 @@ MUTATIONS: dict[str, list[tuple[str, callable]]] = {
             lambda r: drop(r, "stack-single/install.sh"),
         ),
     ],
+    # ---- C33
+    "c33.differs-from-commit": [
+        ("verdryx's copy says another figure, its SOURCE hash with it",
+         lambda r: _changed_copy(r, "verdryx", "expected.json", "x")),
+        # A comparison of stripped or parsed text would pass this one.
+        ("costcrew's export gains one trailing newline",
+         lambda r: _changed_copy(r, "costcrew", "export-default.csv", "\n")),
+    ],
+    "c33.behind-release": [
+        ("tokenfuse releases a changed fixture and no copy follows",
+         lambda r: _release_changed(r, "v0.39.0")),
+        # Sorted as text, v0.100.0 comes before v0.38.0 and nothing would fire.
+        ("the newest release is not the last one by name",
+         lambda r: _release_changed(r, "v0.100.0")),
+    ],
+    "c33.hash-differs": [(
+        "verdryx's SOURCE states a hash its own file does not have",
+        lambda r: edit(r, "verdryx/tests/parity/SOURCE", fixture._sha(fixture.OUTCOME_FILES["calls.parquet"]), "0" * 64),
+    )],
+    "c33.unlisted": [(
+        "costcrew's SOURCE stops naming one of its copies",
+        lambda r: edit(
+            r, "costcrew/" + _SOURCES["costcrew"],
+            fixture._sha(fixture.OUTCOME_FILES["export-default.csv"]) + "  export-default.csv\n", ""),
+    )],
+    "c33.source-unreadable": [
+        ("verdryx's SOURCE names no commit",
+         lambda r: _source_commit_line(r, "verdryx", "")),
+        ("costcrew's SOURCE names a short commit",
+         lambda r: _source_commit_line(r, "costcrew", "commit: abc1234")),
+        ("a hash line has one character too few",
+         lambda r: edit(r, "verdryx/tests/parity/SOURCE", "sha256: ", "sha256: q")),
+        ("SOURCE names another repository",
+         lambda r: edit(r, "verdryx/tests/parity/SOURCE", "TAIPANBOX/tokenfuse", "TAIPANBOX/wardryx")),
+        ("SOURCE names another directory",
+         lambda r: edit(r, "costcrew/" + _SOURCES["costcrew"], "path: contracts/fixtures/outcomes", "path: contracts/fixtures/other")),
+    ],
+    "c33.commit-unknown": [(
+        "SOURCE names a commit tokenfuse does not have",
+        lambda r: _source_commit_line(r, "verdryx", "commit: " + "0" * 40),
+    )],
+    "c33.not-published": [
+        ("SOURCE lists a file tokenfuse never published",
+         lambda r: [
+             plant(r, "verdryx/tests/parity/extra.csv", "a\n"),
+             edit(r, "verdryx/tests/parity/SOURCE", "path: contracts/fixtures/outcomes\n",
+                  "path: contracts/fixtures/outcomes\nsha256: " + fixture._sha("a\n") + "  extra.csv\n"),
+         ]),
+        ("the latest release no longer publishes a copied file",
+         lambda r: [drop(r, "tokenfuse/contracts/fixtures/outcomes/calls.parquet"),
+                    _release(r, "tokenfuse", "v0.39.0")]),
+    ],
+    "c33.file-missing": [
+        ("verdryx loses a copied file", lambda r: drop(r, "verdryx/tests/parity/expected.json")),
+        ("costcrew loses SOURCE", lambda r: drop(r, "costcrew/" + _SOURCES["costcrew"])),
+    ],
+    "c33.no-release": [(
+        "tokenfuse has no release tag",
+        lambda r: git(r / "tokenfuse", "tag", "-d", "v0.38.0"),
+    )],
     # ---- C32
     "c32.signer-differs": [
         (
@@ -4181,6 +4284,66 @@ def reordered_signer_tables_pass(base: pathlib.Path, work: pathlib.Path, registr
     return []
 
 
+def outcome_copies_from_an_old_commit_pass(base: pathlib.Path, work: pathlib.Path, registry: pathlib.Path, expectations: pathlib.Path) -> list[str]:
+    """C33: a newer release that did not touch the fixture leaves an old commit
+    fine, an unreleased change on main is not judged, and a file beside the copy
+    that SOURCE does not name is the repository's own."""
+    case = fresh_copy(base, work, 902)
+    _commit_code(case, "tokenfuse", "crates/core/src/later.rs", "// later\n")
+    git(case / "tokenfuse", "tag", "v0.39.0")
+    p = case / "tokenfuse/contracts/fixtures/outcomes/expected.json"
+    p.write_text("unreleased\n", encoding="utf-8")
+    git(case / "tokenfuse", "commit", "--quiet", "-am", "unreleased change")
+    plant(case, "costcrew/internal/finops/testdata/parity/export-1.5.csv", "costcrew's own\n")
+    seen, verdicts, out = run_checks(case, registry, expectations)
+    if "C33=" + E.OK not in verdicts:
+        return [f"C33 is not clean on copies of a fixture no release has changed since: {verdicts}\n{out[-900:]}"]
+    return []
+
+
+def outcome_copies_without_a_repository_are_not_clean(base: pathlib.Path, work: pathlib.Path, registry: pathlib.Path, expectations: pathlib.Path) -> list[str]:
+    """C33: a copy's repository, or tokenfuse, that cannot be read is never OK."""
+    problems = []
+    for n, repo in ((903, "verdryx"), (904, "tokenfuse")):
+        case = fresh_copy(base, work, n)
+        shutil.rmtree(case / repo)
+        seen, verdicts, out = run_checks(case, registry, expectations)
+        if "C33=" + E.UNAVAILABLE not in verdicts or "NOT MEASURED" not in out:
+            problems.append(f"with {repo} gone, C33 reported {verdicts} instead of saying it measured nothing.")
+    return problems
+
+
+def a_shallow_clone_reads_the_named_commit(work: pathlib.Path) -> list[str]:
+    """CI reads depth-1 clones, where the commit a SOURCE names is usually not
+    there: it has to be fetched, and one that does not exist has to say so."""
+    origin = work / "origin"
+    origin.mkdir()
+    git(origin, "init", "--quiet", "-b", "main")
+    (origin / "f").write_text("old\n", encoding="utf-8")
+    git(origin, "add", "f")
+    git(origin, "commit", "--quiet", "-m", "old")
+    old = subprocess.run(["git", "-C", str(origin), "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
+    (origin / "f").write_text("new\n", encoding="utf-8")
+    git(origin, "commit", "--quiet", "-am", "new")
+    git(origin, "config", "uploadpack.allowReachableSHA1InWant", "true")
+    cache = work / "shallow"
+    subprocess.run(["git", "clone", "--quiet", "--depth", "1", origin.as_uri(), str(cache / "x")], check=True, capture_output=True)
+    estate = E.Estate({"repos": {"x": {"github": "example/x"}}}, mode="clone", cache=cache)
+    problems = []
+    try:
+        got = estate.read_bytes_at("x", old, "f")
+    except (E.Missing, AttributeError) as e:
+        return [f"a shallow clone could not read an older commit by name: {e}"]
+    if got != b"old\n":
+        problems.append(f"a shallow clone read {got!r} at the older commit, not its own bytes")
+    try:
+        estate.read_bytes_at("x", "0" * 40, "f")
+        problems.append("a commit that does not exist was read")
+    except E.Missing:
+        pass
+    return problems
+
+
 # ----------------------------------------------------- reading the gates' AST
 
 
@@ -4381,6 +4544,14 @@ def main() -> int:
         # -- 2b. C32 passes a harmless reorder ------------------------------
         if not problems:
             problems += reordered_signer_tables_pass(base, work, registry, expectations)
+
+        # -- 2c. C33: what must stay clean, and what must not -------------
+        if not problems:
+            problems += outcome_copies_from_an_old_commit_pass(base, work, registry, expectations)
+        if not problems:
+            problems += outcome_copies_without_a_repository_are_not_clean(base, work, registry, expectations)
+        if not problems:
+            problems += a_shallow_clone_reads_the_named_commit(work)
 
         # -- 4. an unreadable repository is not a pass ----------------------
         #

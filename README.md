@@ -687,6 +687,16 @@ cannot read is red with its line, a second signer on one side is a difference, a
 empty table or no common name is measured nothing. A name only one side lists is printed and is not a
 fault. The ref and the OIDC issuer of an identity, and what the registry actually carries, are not read.
 
+**C33, the copies of tokenfuse's fixtures are tokenfuse's bytes** (`gates/c33-outcome-fixture-copies.py`).
+tokenfuse publishes one data set under `contracts/fixtures/outcomes/`, and verdryx (`tests/parity/`) and
+costcrew (`internal/finops/testdata/parity/`) each copy part of it and name, in a `SOURCE` file, the commit
+and a sha256 per file. Every file `SOURCE` lists must be byte for byte the file of tokenfuse at that commit
+and at tokenfuse's latest released tag (the highest `vX.Y.Z`), so an old commit is fine until a release
+changes the fixture. A changed copy, a hash that does not match, a file the gate expects that `SOURCE` no
+longer lists, an unreadable `SOURCE`, an unknown commit, a missing file or no release tag fail. A repository
+that cannot be read is partial, never clean. A file beside `SOURCE` that it does not list is that
+repository's own and is printed. The copies are the table `COPIES` in the gate: a new one is one row.
+
 ## Running it
 
 Locally, against the sibling checkouts in the parent directory:
