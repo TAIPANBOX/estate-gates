@@ -809,7 +809,8 @@ PRODUCERS: dict[str, dict] = {
     # checking it, and the case it guards (a row that says "do not expect these"
     # while a writer quietly exists) is the one that cost the most to find.
     "idryx": {
-        "writer": ("internal/events/events.go", "event.NewWriter"),
+        # Hash-chained since idryx 1.6.1, for findings and for levels alike.
+        "writer": ("internal/events/events.go", "event.NewChainedWriter"),
         "extract": _idryx,
         "owns": ["idryx"],
     },

@@ -1021,7 +1021,7 @@ const (
 )
 
 func Open(path string) (*Sink, error) {
-	w, err := event.NewWriter(path)
+	w, err := event.NewChainedWriter(path)
 	return &Sink{w: w}, err
 }
 
