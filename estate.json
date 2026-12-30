@@ -100,10 +100,6 @@
       ],
       "major": 1,
       "request_path": true,
-      "events_ahead": {
-        "tool_call_cancelled": "@decided 2026-12-29, paraphrased: agent-passport SPEC 6.2 lists it before the TokenFuse release that first writes it, and says so under the table. TokenFuse 1.39.0 writes tool_call and not this type.",
-        "tool_call_outcome": "@decided 2026-12-29, paraphrased: agent-passport SPEC 6.2 lists it before the TokenFuse release that first writes it, and says so under the table. TokenFuse 1.39.0 writes tool_call and not this type."
-      },
       "price_table": {
         "path": "contracts/tokenfuse-constants.json",
         "format": "tokenfuse-constants",
