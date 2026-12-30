@@ -1914,7 +1914,7 @@ fn mapping_for(kind: &str) -> Option<Mapping> {
             m(EventType::PolicyDecision)
         }
         "alert_sent" => m(EventType::NotificationDispatched),
-        "web_fetch" => m(EventType::ToolCall),
+        "web_fetch" | "listed_ahead" => m(EventType::ToolCall),
         "web_blocked" => m(EventType::PolicyDecision),
         _ => None,
     }
