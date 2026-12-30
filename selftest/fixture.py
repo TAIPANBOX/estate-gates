@@ -247,7 +247,7 @@ depth is 32 entries.
 
 | `source` | `type` values |
 |---|---|
-| `tokenfuse` | `budget_exhausted` . `run_killed` |
+| `tokenfuse` | `budget_exhausted` . `run_killed` . `listed_ahead` |
 | `engram` | `memory_written` . `memory_forgotten` |
 | `idryx` | `identity_finding` |
 | `qryx` | `crypto_finding` |
@@ -2786,6 +2786,8 @@ REGISTRY["repos"]["agent-stack-go"]["images"] = ["agent-conform"]
 
 REGISTRY["repos"]["typryx"]["addon"] = True
 REGISTRY["repos"]["tokenfuse"]["request_path"] = True
+# C4: a type 6.2 lists ahead of the release that writes it.
+REGISTRY["repos"]["tokenfuse"]["events_ahead"] = {"listed_ahead": "fixture: listed before its first writer"}
 REGISTRY["repos"]["wardryx"]["request_path"] = True
 
 # C19: the fixture's one repository at 1.0 declares its surface, as the real

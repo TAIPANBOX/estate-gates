@@ -86,7 +86,9 @@ arguments. A value the check cannot evaluate is refused by its text
 
 **C4, event registry versus actual producers**
 (`gates/c4-event-registry.py`). agent-passport `SPEC.md` section 6.2 is the
-registry: source to event types. Both directions. Forward: every source it
+registry: source to event types. A type 6.2 lists before the release that writes it
+is named, with the reason, under `events_ahead` in `estate.json`, and that record is
+red once the type is written or leaves the row. Both directions. Forward: every source it
 lists has a real event-writing code path and every type string it lists
 appears at an emit site. Reverse, and more valuable: any type string emitted
 by any repository whose source the registry does not carry, or which is

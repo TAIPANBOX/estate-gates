@@ -1069,7 +1069,24 @@ def run(estate: E.Estate) -> E.Check:
             continue
 
         for repo_name, types in sorted(emitted[source].items()):
-            unbacked = sorted(registry[source] - types)
+            # Types 6.2 lists before the release that writes them, named one by
+            # one in estate.json with the reason. Each entry must still be
+            # listed and still be unwritten, so the record can only shrink.
+            ahead = estate.repos.get(repo_name, {}).get("events_ahead", {})
+            for name in sorted(ahead):
+                if name in registry[source] - types:
+                    c.ok("c4.listed-ahead", f"`{source}` `{name}` is listed ahead of its writer: {ahead[name]}")
+                else:
+                    c.drift(
+                        "c4.stale-ahead",
+                        f"estate.json says 6.2 lists `{name}` ahead of {repo_name} writing it, and it "
+                        + ("is written now." if name in types else f"is not in the `{source}` row."),
+                        [
+                            f"  record:   {E.REPO_ROOT / 'estate.json'}, {repo_name}, events_ahead",
+                            f"  registry: {estate.where(SPEC_REPO, SPEC_PATH)} section 6.2, row `{source}`",
+                        ],
+                    )
+            unbacked = sorted(registry[source] - types - set(ahead))
             if unbacked:
                 c.drift(
                     "c4.registered-type-not-emitted",

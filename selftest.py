@@ -779,6 +779,13 @@ def registry_runs(root: pathlib.Path, repo: str, kinds: list[str]) -> None:
     path.write_text(json.dumps(reg, indent=2) + "\n")
 
 
+def registry_ahead(root: pathlib.Path, repo: str, kinds: list[str]) -> None:
+    """Make the registry say 6.2 lists `kinds` ahead of `repo` writing them (C4)."""
+    path, reg = _case_registry(root)
+    reg["repos"][repo]["events_ahead"] = {k: "planted" for k in kinds}
+    path.write_text(json.dumps(reg, indent=2) + "\n")
+
+
 def registry_del(root: pathlib.Path, repo: str, key: str) -> None:
     """Take one field off one registry entry."""
     path, reg = _case_registry(root)
@@ -2449,7 +2456,22 @@ MUTATIONS: dict[str, list[tuple[str, callable]]] = {
         "a registered producer's code is gone entirely",
         lambda r: drop(r, "mockryx/internal/events/events.go"),
     )],
+    "c4.stale-ahead": [
+        (
+            "a type listed ahead of its writer is being written",
+            lambda r: registry_ahead(r, "tokenfuse", ["listed_ahead", "run_killed"]),
+        ),
+        (
+            "a type listed ahead of its writer left 6.2",
+            lambda r: registry_ahead(r, "tokenfuse", ["listed_ahead", "gone_type"]),
+        ),
+    ],
     "c4.registered-type-not-emitted": [
+        (
+            # The allowance names a type, never a row.
+            "a second type is ahead of its writer and estate.json does not name it",
+            lambda r: registry_ahead(r, "tokenfuse", []),
+        ),
         # wardryx moved policy_allow onto recordDecision (W2a). A search that read
         # only s.emit( could not see it, and reported it as never emitted.
         (
