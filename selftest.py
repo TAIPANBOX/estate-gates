@@ -2856,6 +2856,7 @@ MUTATIONS: dict[str, list[tuple[str, callable]]] = {
             drop(r, "vouchryx/components.json"),
             drop(r, "costcrew/components.json"),
             drop(r, "stack-up/components.json"),
+            drop(r, "stack-single/components.json"),
         ],
     )],
     "c15.unknown-schema": [(
@@ -2996,25 +2997,29 @@ MUTATIONS: dict[str, list[tuple[str, callable]]] = {
     "c15.no-launcher-manifest": [(
         # Without one, "nothing installs it" is a statement about an absence of
         # readers rather than about the estate.
-        # stack-up is the fixture's only launcher manifest. Dropping it leaves
-        # the check with no reader, which is the state this line reports.
+        # The fixture has two launcher manifests, stack-up's and stack-single's.
+        # Dropping both leaves the check with no reader, which is the state this
+        # line reports.
         "not one launcher declares what it installs",
-        lambda r: drop(r, "stack-up/components.json"),
+        lambda r: [drop(r, f"{repo}/components.json") for repo in ("stack-up", "stack-single")],
     )],
     "c15.launchers-install-nothing": [(
         # A launcher manifest that names nothing would make every service in the
         # estate read as an orphan. That is a broken reading, not a finding.
         "the launcher declares itself and installs nothing",
-        lambda r: manifest_edit(
-            r, "stack-up",
-            lambda m: m["components"][0]["checked"].update(
-                {
-                    "installs_services": [],
-                    "installs_python_tools": [],
-                    "schedules_routines": [],
-                }
-            ),
-        ),
+        lambda r: [
+            manifest_edit(
+                r, repo,
+                lambda m: m["components"][0]["checked"].update(
+                    {
+                        "installs_services": [],
+                        "installs_python_tools": [],
+                        "schedules_routines": [],
+                    }
+                ),
+            )
+            for repo in ("stack-up", "stack-single")
+        ],
     )],
     "c15.probe-disagrees": [(
         # The recorded reason is what makes this a decision. Remove the reason
