@@ -2647,6 +2647,21 @@ MUTATIONS: dict[str, list[tuple[str, callable]]] = {
     "c5.deployment-unreadable": [(
         "a deployment's anchor file is deleted",
         lambda r: drop(r, "stack-up/routines.sh"),
+    ), (
+        # Without the map there is nothing to read the loops from, and reading
+        # that as "no routines" would bring the old allowances back to life.
+        "stack-single's manifest stops saying which routines it runs",
+        lambda r: manifest_edit(
+            r, "stack-single",
+            lambda m: m["components"][0]["checked"].pop("schedules_routines"),
+        ),
+    ), (
+        # The manifest is a claim; the compose file is what runs.
+        "stack-single declares a routine no compose service runs",
+        lambda r: edit(r, "stack-single/compose.yaml", "  idryx-detect:\n    image: stack/idryx:dev\n", ""),
+    ), (
+        "the list of profiles the installer starts is renamed",
+        lambda r: edit(r, "stack-single/install.sh", "PROFILES_INSTALLED=", "PROFILES_STARTED="),
     )],
     "c5.too-few-deployments": [(
         "only one deployment can be read",
@@ -2704,6 +2719,17 @@ MUTATIONS: dict[str, list[tuple[str, callable]]] = {
         ),
     )],
     "c5.unrecorded-divergence": [
+        (
+            "stack-single's installer stops starting a routine's profile",
+            lambda r: edit(r, "stack-single/install.sh", "openai-door routines\"", "openai-door\""),
+        ),
+        (
+            "stack-single stops declaring a routine it used to run",
+            lambda r: manifest_edit(
+                r, "stack-single",
+                lambda m: m["components"][0]["checked"]["schedules_routines"].pop("idryx-detect"),
+            ),
+        ),
         # keyryx's witness is a second `register` name for one component. With
         # the mapping it is the kind keyryx, and stack-up's extra is unrecorded.
         # Without the mapping the name is unmapped and only c5.service-unmapped
@@ -3478,6 +3504,20 @@ MUTATIONS: dict[str, list[tuple[str, callable]]] = {
         lambda r: (
             edit(r, "stack-single/install.sh", "'  when_no_grant: hold'", "'  when_no_grant: allow'"),
             edit(r, "stack-k8s/lib/tool-hold.sh", "'  when_no_grant: hold'", "'  when_no_grant: allow'"),
+        ),
+    )],
+    "c27.no-preview": [(
+        # Both bodies agree, so nothing else sees it.
+        "both stacks drop the argument preview from the floor",
+        lambda r: (
+            edit(r, "stack-single/install.sh", "'  require_preview: true'", "'  require_preview: false'"),
+            edit(r, "stack-k8s/lib/tool-hold.sh", "'  require_preview: true'", "'  require_preview: false'"),
+        ),
+    ), (
+        "both stacks ask for the preview on a condition of their own",
+        lambda r: (
+            edit(r, "stack-single/install.sh", "if tool_hold_preview_wanted;", "if false;"),
+            edit(r, "stack-k8s/lib/tool-hold.sh", "if tool_hold_preview_wanted;", "if false;"),
         ),
     )],
     "c27.marker-missing": [(

@@ -1270,6 +1270,13 @@ services:
     ports:
       - "${GATEWAY_BIND:-127.0.0.1}:4110:4100"
 
+  idryx-detect:
+    image: stack/idryx:dev
+
+  verdryx-drift:
+    image: stack/genaryx-console:dev
+    profiles: ["routines"]
+
   wg:
     image: stack/wg:dev
 
@@ -1291,7 +1298,9 @@ TOOL_HOLD_BLOCK = r"""tool_hold_block() {
   printf '%s\n' \
     '# tool-hold: begin (managed by @FILE@; TOOL_HOLD, invariant @N@)' \
     '- name: tool-hold' \
-    '  target: "*"' \
+    '  target: "*"'
+  if tool_hold_preview_wanted; then printf '%s\n' '  require_preview: true'; fi
+  printf '%s\n' \
     '  when_no_grant: hold' \
     '- name: grant-drills' \
     '  target: agent://mockryx.local/*' \
@@ -1424,8 +1433,30 @@ spec:
         action: pass
 """
 
+STACK_SINGLE_COMPONENTS = """{
+  "schema": "taipanbox.dev/components/v1",
+  "repo": "TAIPANBOX/stack-single",
+  "distribution": "fixture",
+  "kind": "launcher",
+  "components": [
+    {
+      "name": "stack-single",
+      "class": "launcher",
+      "checked": {
+        "schedules_routines": {
+          "idryx-detect": "idryx-detect",
+          "verdryx-drift": "verdryx-drift"
+        }
+      },
+      "declared": {}
+    }
+  ]
+}
+"""
+
 STACK_SINGLE_INSTALL = """#!/usr/bin/env bash
 # stack-single installer.
+PROFILES_INSTALLED="typed openai-door routines"
 
 add_env_default() {
   local name="$1" value="$2"
@@ -2365,6 +2396,7 @@ func TestWireTypesIsExactlyWhatTheCallSitesProduce(t *testing.T) {}
         "compose.yaml": STACK_SINGLE_COMPOSE,
         "install.sh": STACK_SINGLE_INSTALL,
         "scripts/a-key-speaks-for-one-agent.sh": STACK_SINGLE_KEY_GATE,
+        "components.json": STACK_SINGLE_COMPONENTS,
     },
     "stack-k8s": {
         "manifests/10-planes.yaml": K8S_PLANES,
@@ -2589,16 +2621,6 @@ EXPECTATIONS = {
                     "provenance": "@claude",
                     "why": "stack-single schedules nothing",
                 },
-                "routines:stack-single:absent:verdryx-drift": {
-                    "recorded": "2026-08-06",
-                    "provenance": "@claude",
-                    "why": "stack-single schedules nothing",
-                },
-                "routines:stack-single:absent:idryx-detect": {
-                    "recorded": "2026-08-06",
-                    "provenance": "@claude",
-                    "why": "stack-single schedules nothing",
-                },
                 "routines:stack-single:absent:mockryx-drill": {
                     "recorded": "2026-08-06",
                     "provenance": "@claude",
@@ -2671,6 +2693,16 @@ EXPECTATIONS = {
                     "recorded": "2026-08-06",
                     "provenance": "@claude",
                     "why": "local disk store",
+                },
+                "services:stack-single:extra:idryx-detect": {
+                    "recorded": "2026-12-30",
+                    "provenance": "@claude",
+                    "why": "fixture: a routine that loops as a compose service",
+                },
+                "services:stack-single:extra:verdryx-drift": {
+                    "recorded": "2026-12-30",
+                    "provenance": "@claude",
+                    "why": "fixture: a routine that loops as a compose service",
                 },
                 "services:stack-single:extra:wg": {
                     "recorded": "2026-08-06",

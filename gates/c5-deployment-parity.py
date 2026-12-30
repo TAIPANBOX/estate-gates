@@ -557,6 +557,43 @@ def observe_stack_up(estate: E.Estate) -> dict:
     }
 
 
+def stack_single_routines(estate: E.Estate, compose: str, services: list[str]) -> dict[str, bool]:
+    """The routines stack-single runs, and whether its installer starts each.
+
+    compose has no cron, so a routine there is a service that loops, and nothing
+    in the compose file tells such a service from any other. The launcher's own
+    manifest names them, under `schedules_routines`. The claim is held against
+    what runs: each name has to be a compose service, and one behind a profile
+    counts as on only where install.sh starts that profile. A routine started
+    under a condition (a baseline somebody named) is on: the other two
+    launchers run theirs and skip without one.
+
+    Until 2026-12-30 this check read no routine at all here, so it went on
+    requiring a recorded "absent" for loops the box had been running.
+    """
+    try:
+        doc = json.loads(estate.read_text("stack-single", MANIFEST))
+        names = [n for comp in doc["components"] for n in comp.get("checked", {}).get("schedules_routines", {})]
+    except (json.JSONDecodeError, KeyError, TypeError, AttributeError) as exc:
+        raise E.Missing(f"stack-single/{MANIFEST} could not be read for its routines: {exc}") from exc
+    if not names:
+        raise E.Missing(f"stack-single/{MANIFEST} names no routine under `schedules_routines`")
+
+    started = re.search(r'^PROFILES_INSTALLED="([^"]*)"', estate.read_text("stack-single", "install.sh"), re.M)
+    if not started:
+        raise E.Missing("stack-single/install.sh: no PROFILES_INSTALLED line, so no profile is known to be started")
+
+    routines: dict[str, bool] = {}
+    for name in names:
+        if name not in services:
+            raise E.Missing(f"stack-single/{MANIFEST} schedules `{name}` and compose.yaml has no such service")
+        block = re.search(rf"^  {re.escape(name)}:[ \t]*\n((?:(?:    .*)?\n)*)", compose, re.M)
+        profiles = re.search(r"^    profiles:\s*\[([^\]]*)\]", block.group(1) if block else "", re.M)
+        wanted = re.findall(r"[\w-]+", profiles.group(1)) if profiles else []
+        routines[name] = not wanted or any(p in started.group(1).split() for p in wanted)
+    return routines
+
+
 def observe_stack_single(estate: E.Estate) -> dict:
     compose = estate.read_text("stack-single", "compose.yaml")
 
@@ -600,7 +637,8 @@ def observe_stack_single(estate: E.Estate) -> dict:
             )
         ports[service] = int(m.group(1))
 
-    # Routines: the claim is that there are none. Look for scheduling forms,
+    # A routine here is a loop, so a timer is something this check cannot
+    # read. Look for scheduling forms,
     # not systemd itself: docker.service.d orders service startup and does
     # not schedule a governance routine (the 2026-09-19 false finding).
     scheduler = re.compile(
@@ -617,7 +655,7 @@ def observe_stack_single(estate: E.Estate) -> dict:
                 found.append(f"{f}:{i}: {stripped[:70]}")
 
     return {
-        "routines": {},
+        "routines": stack_single_routines(estate, compose, services),
         "routine_scheduler_hits": found,
         "services": services,
         "tools": [],  # neither deployment installs a console script
@@ -813,7 +851,7 @@ def run(estate: E.Estate) -> E.Check:
         if name == "stack-single" and obs.get("routine_scheduler_hits"):
             c.drift(
                 "c5.unread-scheduler",
-                f"stack-single ships no routine this check can read, and yet "
+                f"stack-single runs its routines as compose loops, and yet "
                 f"{len(obs['routine_scheduler_hits'])} line(s) mention a scheduler.",
                 ["  " + h for h in obs["routine_scheduler_hits"][:5]]
                 + [

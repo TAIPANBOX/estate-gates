@@ -37,6 +37,13 @@ Feature: The tool hold is one block in both stacks
     Then the finding is red, naming both files
     Because two copies of nothing agree
 
+  @fires:c27.no-preview
+  Scenario: The stacks agree on a floor that does not ask for the argument preview
+    Given both stacks drop require_preview, or write it under another condition
+    When the two blocks are read
+    Then the finding is red, naming both files
+    Because a held call would be granted by a person who never opened its arguments
+
   @fires:c27.marker-missing
   Scenario: A block no longer carries the line a stack finds it by
     Given a stack rewords its begin marker

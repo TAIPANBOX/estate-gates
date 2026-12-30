@@ -45,35 +45,15 @@
           "provenance": "@claude",
           "why": "CLOSED on 2026-08-28, and not by adding a CronJob, which was never possible. `tokenfuse-gateway focus-export --traces <dir>` reads the gateway's local Parquet directory off disk, and that directory is an emptyDir in 10-planes.yaml: mountable ONLY by containers inside its own pod, by Kubernetes' own design, so no Job could reach it whatever its affinity said.\\n\\nThe other way out was a PersistentVolumeClaim for the trace directory. That provisions a real disk billed from creation, which makes it a spending decision rather than a fix, so it was not taken.\\n\\nIt runs as a SIDECAR in the pod that already holds the volume, on an interval rather than a schedule, and prints rather than storing. That is what quality-drift does one file over: in this deployment a routine's artifact is its log. Recorded as a gap from 2026-08-06 and open for twenty-two days.\\n\\nThis entry stays as a DIVERGENCE rather than being deleted because it still is one: the other two deployments schedule this routine and this one does not. What changed is that it is now a decision with a reason instead of a hole."
         },
-        "routines:stack-single:absent:focus-export": {
-          "recorded": "2026-08-28",
-          "provenance": "@claude",
-          "why": "CLOSED on 2026-08-28. This deployment installed NO scheduler of any kind and now runs four routines behind `--profile routines`, as LOOPS rather than timers, because compose has no cron. That is the same shape the `record` profile already used. focus-export, as `routine-focus-export`. This deployment's `traces` is a NAMED volume rather than the emptyDir stack-k8s has, so a separate service can read it, which is why the same routine needed a sidecar there and did not here.\\n\\nKept as a divergence rather than deleted because it still is one: the other two schedule these on a timer and this one runs them in a loop, which is a different thing to operate and to reason about."
-        },
         "routines:stack-single:absent:qryx-trend": {
           "recorded": "2026-08-28",
           "provenance": "@claude",
           "why": "STILL ABSENT, and now for a stated reason rather than because nothing was scheduled at all. qryx-trend scans a SOURCE TREE; stack-up points it at its own checkout of the estate's repositories and there is none inside these containers. Mounting the operator's disk into a governance plane to look for crypto is a bigger decision than a missing routine, and it is not one to make on the way past."
         },
-        "routines:stack-single:absent:verdryx-drift": {
-          "recorded": "2026-08-28",
-          "provenance": "@claude",
-          "why": "CLOSED on 2026-08-28 as `routine-verdryx-drift`, reading verdryx.db off the console's own volume read-only, the same store stack-k8s's quality-drift reaches. It SKIPS with a printed reason when ROUTINE_VERDRYX_BASELINE is unset, which is the honest default: a drift check needs a baseline somebody chose, and inventing one would compare against a number nobody stands behind. stack-up's routine skips for the same reason."
-        },
-        "routines:stack-single:absent:idryx-detect": {
-          "recorded": "2026-08-28",
-          "provenance": "@claude",
-          "why": "CLOSED on 2026-08-28. This deployment installed NO scheduler of any kind and now runs four routines behind `--profile routines`, as LOOPS rather than timers, because compose has no cron. That is the same shape the `record` profile already used. idryx-detect, as `routine-idryx-detect`, reading the shared bus read-only.\\n\\nKept as a divergence rather than deleted because it still is one: the other two schedule these on a timer and this one runs them in a loop, which is a different thing to operate and to reason about."
-        },
         "routines:stack-single:absent:mockryx-drill": {
           "recorded": "2026-08-28",
           "provenance": "@claude",
           "why": "STILL ABSENT AS A ROUTINE, and a manual job since 2026-11-08. stack-single 1.7.2 runs the broker fire drills as `mockryx-drill`, a compose service behind the `manual` profile that a person starts with `docker compose run --rm mockryx-drill` and nothing schedules, declared under `manual_jobs` in stack-single's components.json and recorded in the services family as `services:stack-single:extra:mockryx-drill`. The reason this entry once gave, scenario files missing from the image, stopped being true with mockryx v0.1.1, whose image carries its scenarios. It stays a divergence because the other two deployments schedule the drill (disabled, but scheduled) and this one does not."
-        },
-        "routines:stack-single:absent:trailryx-seal": {
-          "recorded": "2026-08-28",
-          "provenance": "@claude",
-          "why": "A DECISION since 2026-08-28, and no longer the gap this entry recorded on 2026-08-25. stack-single now seals the record; it just does not SCHEDULE it, which is what this family measures.\n\ncompose has no cron. So the `record` profile runs `record-seal` as a long-running service that seals on its own interval (`RECORD_SEAL_INTERVAL`, daily by default) rather than as a timer, and it is recorded in the services family as `services:stack-single:extra:record-seal`. The other two deployments schedule it: stack-up at 06:57 and stack-k8s at 05:27.\n\nThe four other `routines:stack-single:absent:*` entries stand and are still gaps: stack-single installs no scheduler of any kind, and this profile did not give it one."
         },
         "routines:stack-k8s:extra:costcrew-run": {
           "recorded": "2026-09-03",
@@ -89,6 +69,11 @@
           "recorded": "2026-10-04",
           "provenance": "@claude 2026-10-04",
           "why": "The on-box chain verifier: agent-stack-go's `agent-conform watch-dir`, which re-reads every stream on the shared event bus, checks its `prev_hash` chain and announces a break as one `chain_broken` (high) event in its own stream. C5 carries ONE kind for it, `agent-conform`, named for the tool: ROUTINE_KIND maps stack-up's `chain-verify` and stack-k8s's `agent-conform` onto it, and SERVICE_KIND maps stack-single's service of the same name. Mapping stack-up's name here, instead of asking stack-up to rename a routine whose name says what it does to an operator, keeps each launcher free to name things for its own readers. Not one of the six agreed governance routines and not proposed as one: it governs nothing, it re-reads the bus, so it is `extra` wherever it is scheduled, the shape costcrew-run has. All three launchers run it by default as of 2026-10-04 and their own files record that as a decision of that date; whether it joins `agreed` is a statement about the product and is not made here. HERE it is a CronJob named `agent-conform` in manifests/40-routines-and-secrets.yaml, in the default kustomization and not suspended, declared under `schedules_routines` in stack-k8s's own components.json. Cadence is not compared by this check and differs: every 5 minutes in stack-single, every 15 minutes in stack-k8s, daily at 06:52 in stack-up. A CronJob is a new pod per run, so its state (which breaks it has already announced) sits beside its output on the existing `stack-events` claim, because a claim of its own would be a billed disk. A new break fails the Job on purpose."
+        },
+        "routines:stack-single:extra:verdryx-slo": {
+          "recorded": "2026-12-30",
+          "provenance": "@claude",
+          "why": "The error budget loop, started where the SLO signal is on. stack-single's components.json lists it under `schedules_routines`, and compose has no other shape for it than a service. stack-k8s runs the same measurement as a sidecar of the gateway's pod, which this family does not read as a routine, so it shows here as `extra` on stack-single alone."
         }
       }
     },
@@ -209,17 +194,17 @@
         "services:stack-single:extra:record-seal": {
           "recorded": "2026-08-28",
           "provenance": "@claude",
-          "why": "The `record` profile, step 3 of agent-market-research-2026-08/PLAN.md section 8, closing the decision of 2026-08-25 (`@decided`) that all three deployments seal the record. It replaces `routines:stack-single:absent:trailryx-seal`, removed the same day, which said stack-single did not mention trailryx anywhere. It now does.\n\nOff by default, like `egress`: `WITH_RECORD=1 ./install.sh` builds the image and `docker compose --profile record up -d record-seal` starts it. One container running one serial loop rather than a timer, because compose has no cron and the record store takes no cross-process lock, so a second writer would be two minters of one shard. stack-k8s gets the same property from `concurrencyPolicy: Forbid`.\n\nREAD THIS ALONGSIDE the note on `services:stack-up:extra:vouchryx`: this file's model has no notion of a PROFILE, only agreed/extra/absent, so this is the second profile to land as an `extra` entry rather than as one decision spanning deployments. The limit is now costing two entries instead of one.\n\nNOT a routine entry, deliberately. stack-single still installs no scheduler of any kind, so the four `routines:stack-single:absent:*` entries stand unchanged and true; this is a long-running service that seals on its own interval, which is a different shape from the cron the other two use."
+          "why": "The `record` profile, step 3 of agent-market-research-2026-08/PLAN.md section 8, closing the decision of 2026-08-25 (`@decided`) that all three deployments seal the record. It replaces `routines:stack-single:absent:trailryx-seal`, removed the same day, which said stack-single did not mention trailryx anywhere. It now does.\n\nOff by default, like `egress`: `WITH_RECORD=1 ./install.sh` builds the image and `docker compose --profile record up -d record-seal` starts it. One container running one serial loop rather than a timer, because compose has no cron and the record store takes no cross-process lock, so a second writer would be two minters of one shard. stack-k8s gets the same property from `concurrencyPolicy: Forbid`.\n\nREAD THIS ALONGSIDE the note on `services:stack-up:extra:vouchryx`: this file's model has no notion of a PROFILE, only agreed/extra/absent, so this is the second profile to land as an `extra` entry rather than as one decision spanning deployments. The limit is now costing two entries instead of one.\n\nIt is also a routine: stack-single's components.json lists it under `schedules_routines` as `trailryx-seal`, and the routines family reads it there."
         },
         "services:stack-single:extra:focus-export": {
           "recorded": "2026-08-28",
           "provenance": "@claude",
-          "why": "A ROUTINE that runs as a compose SERVICE, which is why it shows up in this family at all: the FinOps export, reading the gateway's own `traces` volume. compose has no cron, so the `routines` profile runs each as a long-lived loop, exactly as the `record` profile already ran trailryx-seal.\\n\\nSo the same work is a CronJob in stack-k8s, a timer entry in stack-up, and a service here. It is recorded in BOTH families on purpose: as a service because compose starts it, and in the routines family because that is the question somebody actually asks. This file's model has no notion of a routine that is also a service, which is the third time its shape has cost an extra entry, after the two profiles."
+          "why": "A ROUTINE that runs as a compose SERVICE, which is why it shows up in this family at all: the FinOps export, reading the gateway's own `traces` volume. compose has no cron, so it is a long-lived loop, started on every box.\\n\\nSo the same work is a CronJob in stack-k8s, a timer entry in stack-up, and a service here. It is recorded in BOTH families on purpose: as a service because compose starts it, and in the routines family because that is the question somebody actually asks. This file's model has no notion of a routine that is also a service, which is the third time its shape has cost an extra entry, after the two profiles."
         },
         "services:stack-single:extra:idryx-detect": {
           "recorded": "2026-08-28",
           "provenance": "@claude",
-          "why": "A ROUTINE that runs as a compose SERVICE, which is why it shows up in this family at all: the identity sweep, reading the shared bus read-only. compose has no cron, so the `routines` profile runs each as a long-lived loop, exactly as the `record` profile already ran trailryx-seal.\\n\\nSo the same work is a CronJob in stack-k8s, a timer entry in stack-up, and a service here. It is recorded in BOTH families on purpose: as a service because compose starts it, and in the routines family because that is the question somebody actually asks. This file's model has no notion of a routine that is also a service, which is the third time its shape has cost an extra entry, after the two profiles."
+          "why": "A ROUTINE that runs as a compose SERVICE, which is why it shows up in this family at all: the identity sweep, reading the shared bus read-only. compose has no cron, so it is a long-lived loop, started on every box since stack-single 1.25.0 (one pass at start and every 24 hours). The same work is a CronJob in stack-k8s and a timer entry in stack-up, and the routines family reads it from stack-single's `schedules_routines`."
         },
         "services:stack-single:extra:mockryx-drill": {
           "recorded": "2026-11-08",
@@ -244,7 +229,7 @@
         "services:stack-single:extra:verdryx-drift": {
           "recorded": "2026-08-28",
           "provenance": "@claude",
-          "why": "A ROUTINE that runs as a compose SERVICE, which is why it shows up in this family at all: the quality drift check, reading verdryx.db off the console's volume read-only. compose has no cron, so the `routines` profile runs each as a long-lived loop, exactly as the `record` profile already ran trailryx-seal.\\n\\nSo the same work is a CronJob in stack-k8s, a timer entry in stack-up, and a service here. It is recorded in BOTH families on purpose: as a service because compose starts it, and in the routines family because that is the question somebody actually asks. This file's model has no notion of a routine that is also a service, which is the third time its shape has cost an extra entry, after the two profiles."
+          "why": "A ROUTINE that runs as a compose SERVICE, which is why it shows up in this family at all: the quality drift check, reading verdryx.db off the console's volume read-only. compose has no cron, so it is a long-lived loop in the `routines` profile, which stack-single's installer starts when ROUTINE_VERDRYX_BASELINE names a baseline (since 1.25.0). The other two launchers skip without one. The routines family reads it from stack-single's `schedules_routines`."
         },
         "services:stack-k8s:extra:costcrew": {
           "recorded": "2026-09-01",

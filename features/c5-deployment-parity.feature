@@ -70,8 +70,8 @@ Feature: Three deployments of one product, and every difference written down
       a sixth
 
   @fires:c5.unread-scheduler
-  Scenario: A deployment ships no readable routine and mentions a scheduler
-    Given a deployment this check reads no routine from
+  Scenario: A deployment that loops its routines mentions a scheduler
+    Given a deployment whose routines are compose loops
     And an executable scheduling form in its installer
     But service-order setup under docker.service.d is not a schedule
     When the estate is read
@@ -88,7 +88,9 @@ Feature: Three deployments of one product, and every difference written down
 
   @fires:c5.deployment-unreadable
   Scenario: A deployment could not be read
-    Given a deployment the run could not open
+    Given a deployment the run could not open, or a routine list of
+      stack-single that is gone, names no compose service, or cannot be held
+      against the profiles its installer starts
     When the estate is read
     Then it says so
     Because it was not compared at all, which is not the same as it agreeing
