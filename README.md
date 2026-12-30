@@ -86,7 +86,9 @@ arguments. A value the check cannot evaluate is refused by its text
 
 **C4, event registry versus actual producers**
 (`gates/c4-event-registry.py`). agent-passport `SPEC.md` section 6.2 is the
-registry: source to event types. Both directions. Forward: every source it
+registry: source to event types. A type 6.2 lists before the release that writes it
+is named, with the reason, under `events_ahead` in `estate.json`, and that record is
+red once the type is written or leaves the row. Both directions. Forward: every source it
 lists has a real event-writing code path and every type string it lists
 appears at an emit site. Reverse, and more valuable: any type string emitted
 by any repository whose source the registry does not carry, or which is
@@ -120,8 +122,13 @@ date. It fails the other way too: an expectation recorded for a divergence
 that no longer exists is red, so the file cannot become a graveyard of stale
 allowances.
 
-The stack-single no-scheduler check reads executable scheduling forms in its
-installer and Compose file. A `systemd` service drop-in that only orders Docker
+stack-single's routines are compose services that loop, so they are read from
+`schedules_routines` in its `components.json`, each held against a compose
+service of that name; one behind a profile counts as on only where
+`PROFILES_INSTALLED` in `install.sh` names the profile.
+
+A timer is a form that reading cannot see, so the installer and Compose file
+are also searched for executable scheduling forms. A `systemd` service drop-in that only orders Docker
 startup is not a scheduled governance routine. Scheduling forms outside the
 check's named patterns remain a limit of this source reader.
 
@@ -628,7 +635,8 @@ default install of either stack, and only an explicit grant lifts it. stack-sing
 own, and each repository's gate holds its own copy. This compares `tool_hold_block` line by
 line, the condition around the web grant included, and `tool_hold_sources` by the identity
 lists it can print, so one body cannot render two grants. Only the begin marker may differ, by
-the file and invariant it names. Agreeing on no floor is red, and a file, a function or a
+the file and invariant it names. Agreeing on no floor is red, as is agreeing on a floor that does not
+ask for the argument preview (`require_preview: true`, under `tool_hold_preview_wanted`), and a file, a function or a
 marker that is gone reads as measured nothing. stack-up is not a subject: its block goes with
 `--typed-risk-signal`, and its own gate holds it.
 

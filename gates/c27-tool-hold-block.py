@@ -43,6 +43,8 @@ WHAT COUNTS AS A FAILURE
   c27.sources-differ   the two functions can print different identity lists
   c27.no-floor         the bodies agree and neither writes the floor, which is
                        agreement about nothing
+  c27.no-preview       the bodies agree and neither asks for the argument preview, so a held call
+                       can be granted without anybody opening its arguments
   c27.marker-missing   a body has no begin marker of the shape the stacks render
                        and remove by; a block nothing can find is not managed
   c27.anchor-missing   a function is not in its file
@@ -78,6 +80,8 @@ SOURCES = "tool_hold_sources"
 _MARKER = re.compile(r"'# tool-hold: begin \(managed by [^;']+; TOOL_HOLD, invariant \d+\)'")
 _MARKER_NORMAL = "'# tool-hold: begin'"
 _FLOOR = "'  when_no_grant: hold'"
+# The preview half of the floor, under the one condition both stacks write it under.
+_PREVIEW = r"""if tool_hold_preview_wanted; then printf '%s\n' '  require_preview: true'; fi"""
 _PRINTED = re.compile(r"printf '([^'%]+)'")
 
 
@@ -175,6 +179,13 @@ def run(estate: E.Estate) -> E.Check:
                 "c27.no-floor",
                 f"{place_one} and {place_two} agree and neither writes `when_no_grant: hold`, so they "
                 f"agree on a hold that is not there.",
+                [f"  {place_one}", f"  {place_two}"],
+            )
+        if not any(line == _PREVIEW for _, line in a):
+            c.drift(
+                "c27.no-preview",
+                f"{place_one} and {place_two} agree and neither writes `require_preview: true` when the "
+                f"box has previews, so a held call is granted without its arguments opened.",
                 [f"  {place_one}", f"  {place_two}"],
             )
 

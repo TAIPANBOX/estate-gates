@@ -779,6 +779,13 @@ def registry_runs(root: pathlib.Path, repo: str, kinds: list[str]) -> None:
     path.write_text(json.dumps(reg, indent=2) + "\n")
 
 
+def registry_ahead(root: pathlib.Path, repo: str, kinds: list[str]) -> None:
+    """Make the registry say 6.2 lists `kinds` ahead of `repo` writing them (C4)."""
+    path, reg = _case_registry(root)
+    reg["repos"][repo]["events_ahead"] = {k: "planted" for k in kinds}
+    path.write_text(json.dumps(reg, indent=2) + "\n")
+
+
 def registry_del(root: pathlib.Path, repo: str, key: str) -> None:
     """Take one field off one registry entry."""
     path, reg = _case_registry(root)
@@ -2449,7 +2456,22 @@ MUTATIONS: dict[str, list[tuple[str, callable]]] = {
         "a registered producer's code is gone entirely",
         lambda r: drop(r, "mockryx/internal/events/events.go"),
     )],
+    "c4.stale-ahead": [
+        (
+            "a type listed ahead of its writer is being written",
+            lambda r: registry_ahead(r, "tokenfuse", ["listed_ahead", "run_killed"]),
+        ),
+        (
+            "a type listed ahead of its writer left 6.2",
+            lambda r: registry_ahead(r, "tokenfuse", ["listed_ahead", "gone_type"]),
+        ),
+    ],
     "c4.registered-type-not-emitted": [
+        (
+            # The allowance names a type, never a row.
+            "a second type is ahead of its writer and estate.json does not name it",
+            lambda r: registry_ahead(r, "tokenfuse", []),
+        ),
         # wardryx moved policy_allow onto recordDecision (W2a). A search that read
         # only s.emit( could not see it, and reported it as never emitted.
         (
@@ -2647,6 +2669,21 @@ MUTATIONS: dict[str, list[tuple[str, callable]]] = {
     "c5.deployment-unreadable": [(
         "a deployment's anchor file is deleted",
         lambda r: drop(r, "stack-up/routines.sh"),
+    ), (
+        # Without the map there is nothing to read the loops from, and reading
+        # that as "no routines" would bring the old allowances back to life.
+        "stack-single's manifest stops saying which routines it runs",
+        lambda r: manifest_edit(
+            r, "stack-single",
+            lambda m: m["components"][0]["checked"].pop("schedules_routines"),
+        ),
+    ), (
+        # The manifest is a claim; the compose file is what runs.
+        "stack-single declares a routine no compose service runs",
+        lambda r: edit(r, "stack-single/compose.yaml", "  idryx-detect:\n    image: stack/idryx:dev\n", ""),
+    ), (
+        "the list of profiles the installer starts is renamed",
+        lambda r: edit(r, "stack-single/install.sh", "PROFILES_INSTALLED=", "PROFILES_STARTED="),
     )],
     "c5.too-few-deployments": [(
         "only one deployment can be read",
@@ -2704,6 +2741,17 @@ MUTATIONS: dict[str, list[tuple[str, callable]]] = {
         ),
     )],
     "c5.unrecorded-divergence": [
+        (
+            "stack-single's installer stops starting a routine's profile",
+            lambda r: edit(r, "stack-single/install.sh", "openai-door routines\"", "openai-door\""),
+        ),
+        (
+            "stack-single stops declaring a routine it used to run",
+            lambda r: manifest_edit(
+                r, "stack-single",
+                lambda m: m["components"][0]["checked"]["schedules_routines"].pop("idryx-detect"),
+            ),
+        ),
         # keyryx's witness is a second `register` name for one component. With
         # the mapping it is the kind keyryx, and stack-up's extra is unrecorded.
         # Without the mapping the name is unmapped and only c5.service-unmapped
@@ -2808,6 +2856,7 @@ MUTATIONS: dict[str, list[tuple[str, callable]]] = {
             drop(r, "vouchryx/components.json"),
             drop(r, "costcrew/components.json"),
             drop(r, "stack-up/components.json"),
+            drop(r, "stack-single/components.json"),
         ],
     )],
     "c15.unknown-schema": [(
@@ -2948,25 +2997,29 @@ MUTATIONS: dict[str, list[tuple[str, callable]]] = {
     "c15.no-launcher-manifest": [(
         # Without one, "nothing installs it" is a statement about an absence of
         # readers rather than about the estate.
-        # stack-up is the fixture's only launcher manifest. Dropping it leaves
-        # the check with no reader, which is the state this line reports.
+        # The fixture has two launcher manifests, stack-up's and stack-single's.
+        # Dropping both leaves the check with no reader, which is the state this
+        # line reports.
         "not one launcher declares what it installs",
-        lambda r: drop(r, "stack-up/components.json"),
+        lambda r: [drop(r, f"{repo}/components.json") for repo in ("stack-up", "stack-single")],
     )],
     "c15.launchers-install-nothing": [(
         # A launcher manifest that names nothing would make every service in the
         # estate read as an orphan. That is a broken reading, not a finding.
         "the launcher declares itself and installs nothing",
-        lambda r: manifest_edit(
-            r, "stack-up",
-            lambda m: m["components"][0]["checked"].update(
-                {
-                    "installs_services": [],
-                    "installs_python_tools": [],
-                    "schedules_routines": [],
-                }
-            ),
-        ),
+        lambda r: [
+            manifest_edit(
+                r, repo,
+                lambda m: m["components"][0]["checked"].update(
+                    {
+                        "installs_services": [],
+                        "installs_python_tools": [],
+                        "schedules_routines": [],
+                    }
+                ),
+            )
+            for repo in ("stack-up", "stack-single")
+        ],
     )],
     "c15.probe-disagrees": [(
         # The recorded reason is what makes this a decision. Remove the reason
@@ -3478,6 +3531,20 @@ MUTATIONS: dict[str, list[tuple[str, callable]]] = {
         lambda r: (
             edit(r, "stack-single/install.sh", "'  when_no_grant: hold'", "'  when_no_grant: allow'"),
             edit(r, "stack-k8s/lib/tool-hold.sh", "'  when_no_grant: hold'", "'  when_no_grant: allow'"),
+        ),
+    )],
+    "c27.no-preview": [(
+        # Both bodies agree, so nothing else sees it.
+        "both stacks drop the argument preview from the floor",
+        lambda r: (
+            edit(r, "stack-single/install.sh", "'  require_preview: true'", "'  require_preview: false'"),
+            edit(r, "stack-k8s/lib/tool-hold.sh", "'  require_preview: true'", "'  require_preview: false'"),
+        ),
+    ), (
+        "both stacks ask for the preview on a condition of their own",
+        lambda r: (
+            edit(r, "stack-single/install.sh", "if tool_hold_preview_wanted;", "if false;"),
+            edit(r, "stack-k8s/lib/tool-hold.sh", "if tool_hold_preview_wanted;", "if false;"),
         ),
     )],
     "c27.marker-missing": [(

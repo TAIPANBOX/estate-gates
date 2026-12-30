@@ -39,6 +39,13 @@ Feature: The event registry and what the producers emit, in both directions
     Then it is refused, listing them
     Because a consumer that builds a handler for one of those waits forever
 
+  @fires:c4.stale-ahead
+  Scenario: A type recorded as listed ahead of its writer no longer is
+    Given estate.json names a type the registry lists before its producer writes it
+    When the producer writes it, or the registry stops listing it
+    Then the finding is red, naming the record and the registry row
+    Because an allowance that outlives its reason hides the next missing writer
+
   @fires:c4.registered-source-silent
   Scenario: A registered source has no readable producer at all
     Given a row in the registry

@@ -1,5 +1,9 @@
 {
   "comment": [
+    "'events_ahead' names, with the reason, the event types agent-passport 6.2",
+    "lists under a repository's source before the release that writes them (C4).",
+    "An entry that is written, or no longer listed, is red.",
+    "",
     "The estate, as this repository knows it. Every gate resolves a repository",
     "through this file and nowhere else, so 'which repos exist' is one edit in",
     "one place rather than a constant repeated in six scripts.",
@@ -96,6 +100,10 @@
       ],
       "major": 1,
       "request_path": true,
+      "events_ahead": {
+        "tool_call_cancelled": "@decided 2026-12-29, paraphrased: agent-passport SPEC 6.2 lists it before the TokenFuse release that first writes it, and says so under the table. TokenFuse 1.39.0 writes tool_call and not this type.",
+        "tool_call_outcome": "@decided 2026-12-29, paraphrased: agent-passport SPEC 6.2 lists it before the TokenFuse release that first writes it, and says so under the table. TokenFuse 1.39.0 writes tool_call and not this type."
+      },
       "price_table": {
         "path": "contracts/tokenfuse-constants.json",
         "format": "tokenfuse-constants",
@@ -185,7 +193,7 @@
     "rust-builder": {
       "github": "TAIPANBOX/rust-builder",
       "local": "rust-builder",
-      "role": "the shared Rust build image (ghcr.io/taipanbox/rust-builder): pinned Rust, zig and cargo-zigbuild with the musl and gnu targets for amd64 and arm64, so the Rust repositories raise their toolchain in one place. A build tool, not a component of any stack.",
+      "role": "the shared Rust build image: pinned Rust, zig and cargo-zigbuild with the musl and gnu targets for amd64 and arm64, so the Rust repositories raise their toolchain in one place. A build tool, not a component of any stack.",
       "runs": []
     },
     "scopyx": {
