@@ -323,6 +323,7 @@ TEETH_CASES = (
     "c23.unmeasured-row-private",
     "c23.undeclared-not-judged-row-public",
     "c23.undeclared-not-judged-vertex",
+    "c23.dated-prices-by-day",
     "c4.wardryx-measured-nothing",
     "c4.go-measured-nothing",
     "c4.python-measured-nothing",
@@ -521,6 +522,8 @@ def plant_undeclared_row(case: pathlib.Path) -> None:
         "cache_read_per_mtok_microusd": 100000,
         "cache_write_per_mtok_microusd": 1250000,
     })
+    book["price_book"]["schedule"].append(
+        {"model": "qwen-probe-9", "status": "not_announced", "via": None, "price_ends": None, "steps": []})
     path.write_text(json.dumps(book, indent=2) + "\n", encoding="utf-8")
 
 
@@ -536,7 +539,9 @@ def plant_undeclared_vertex_model(case: pathlib.Path) -> None:
     path.write_text(json.dumps(book, indent=2) + "\n", encoding="utf-8")
     mirror = case / "verdryx" / "verdryx" / "pricing.py"
     lines = mirror.read_text(encoding="utf-8").splitlines(keepends=True)
-    kept = [ln for ln in lines if 'with_price("google/gemini-3.8-flash"' not in ln]
+    # The row and the loop that dates it: the mirror refuses a dated id with no row.
+    gone = ('with_price("google/gemini-3.8-flash"', "for vertex_flash in", "with_schedule(vertex_flash")
+    kept = [ln for ln in lines if not any(g in ln for g in gone)]
     mirror.write_text("".join(kept), encoding="utf-8")
 
 

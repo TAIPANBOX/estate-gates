@@ -64,6 +64,7 @@ Feature: Every built-in model price table matches the vendors' current prices
     And on that date a row still at the old price is refused
 
   @fires:c23.price-differs
+  @teeth:c23.dated-prices-by-day
   Scenario: A table dates its own price changes
     Given a table carries a row's dated prices beside the row
     When the estate is read on any day
