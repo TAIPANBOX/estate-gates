@@ -100,6 +100,9 @@ outside them, `reordered_signer_tables_pass`.
 `outcome_copies_from_an_old_commit_pass`, `outcome_copies_without_a_repository_are_not_clean` and
 `a_shallow_clone_reads_the_named_commit`.
 
+`@claude` 2027-01-01: C23's dated prices add seventeen entries in MUTATIONS and no finding id, and outside
+them `dated_prices_are_read_by_day`.
+
 WHAT THIS DOES NOT PROVE
 
 That the fixture still looks like the real estate. It cannot: the fixture is
@@ -869,13 +872,6 @@ def tf_step(root: pathlib.Path, model: str, day: str, input_: int, output: int =
     edit(root, TF_ART,
          f'{{"model": "{model}", "status": "not_announced", "via": null, "price_ends": null, "steps": []}}',
          f'{{"model": "{model}", "status": "steps", "via": null, "price_ends": null, "steps": [{step}]}}')
-
-
-def vertex_moves(root: pathlib.Path, through: str, starting: str) -> None:
-    """The fixture page's Gemini price change, moved to another pair of days."""
-    edit(root, f"{PRICE_DIR}/vertex.html", "through December 31, 2026", f"through {through}", every=True)
-    edit(root, f"{PRICE_DIR}/vertex.html", "Starting January 1, 2027", f"Starting {starting}")
-    edit(root, f"{PRICE_DIR}/vertex.html", "starting January 1, 2027", f"starting {starting}")
 
 
 #: A Gemini 4 table as the real page writes it: a cache-write column whose price
@@ -4179,13 +4175,22 @@ MUTATIONS: dict[str, list[tuple[str, callable]]] = {
             lambda r: tf_step(r, "google/gemini-3.8-flash", fixture.PRICE_TODAY, 990_000),
         ),
         (
-            # The vendor moved today and the table moves tomorrow. Applied a day
-            # early, the step would agree.
-            "a step dated a day after the vendor's change",
+            # The row is wrong today and its step, right, begins tomorrow.
+            # Applied a day early, the step would hide the wrong row.
+            "a wrong row whose right price is dated tomorrow",
             lambda r: [
-                vertex_moves(r, "October 12, 2026", "October 13, 2026"),
-                tf_step(r, "google/gemini-3.8-flash", "2026-10-14", 1_650_000, 8_250_000, 165_000),
+                edit(r, TF_ART,
+                     '"model": "google/gemini-3.8-flash", "input_per_mtok_microusd": 825000',
+                     '"model": "google/gemini-3.8-flash", "input_per_mtok_microusd": 990000'),
+                tf_step(r, "google/gemini-3.8-flash", "2026-10-14", 825_000),
             ],
+        ),
+        (
+            # Red only if the reroute is read: the mirror then bills the row as
+            # another model, whose cache read is twice the row's.
+            "the mirror reroutes a row to a model at another price",
+            lambda r: edit(r, "verdryx/verdryx/pricing.py", "        return book\n",
+                           '        book.with_reroute("claude-sonnet-5-5", None, "gpt-6-sol")\n        return book\n'),
         ),
         (
             "the mirror's step in effect carries a price the vendor does not",
