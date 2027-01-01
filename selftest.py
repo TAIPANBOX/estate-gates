@@ -100,6 +100,9 @@ outside them, `reordered_signer_tables_pass`.
 `outcome_copies_from_an_old_commit_pass`, `outcome_copies_without_a_repository_are_not_clean` and
 `a_shallow_clone_reads_the_named_commit`.
 
+`@claude` 2027-01-01: C23's dated prices add seventeen entries in MUTATIONS and no finding id, and outside
+them `dated_prices_are_read_by_day`.
+
 WHAT THIS DOES NOT PROVE
 
 That the fixture still looks like the real estate. It cannot: the fixture is
@@ -320,6 +323,7 @@ TEETH_CASES = (
     "c23.unmeasured-row-private",
     "c23.undeclared-not-judged-row-public",
     "c23.undeclared-not-judged-vertex",
+    "c23.dated-prices-by-day",
     "c4.wardryx-measured-nothing",
     "c4.go-measured-nothing",
     "c4.python-measured-nothing",
@@ -518,6 +522,8 @@ def plant_undeclared_row(case: pathlib.Path) -> None:
         "cache_read_per_mtok_microusd": 100000,
         "cache_write_per_mtok_microusd": 1250000,
     })
+    book["price_book"]["schedule"].append(
+        {"model": "qwen-probe-9", "status": "not_announced", "via": None, "price_ends": None, "steps": []})
     path.write_text(json.dumps(book, indent=2) + "\n", encoding="utf-8")
 
 
@@ -533,7 +539,9 @@ def plant_undeclared_vertex_model(case: pathlib.Path) -> None:
     path.write_text(json.dumps(book, indent=2) + "\n", encoding="utf-8")
     mirror = case / "verdryx" / "verdryx" / "pricing.py"
     lines = mirror.read_text(encoding="utf-8").splitlines(keepends=True)
-    kept = [ln for ln in lines if 'with_price("google/gemini-3.8-flash"' not in ln]
+    # The row and the loop that dates it: the mirror refuses a dated id with no row.
+    gone = ('with_price("google/gemini-3.8-flash"', "for vertex_flash in", "with_schedule(vertex_flash")
+    kept = [ln for ln in lines if not any(g in ln for g in gone)]
     mirror.write_text("".join(kept), encoding="utf-8")
 
 
@@ -847,6 +855,59 @@ def registry_drop_runs(root: pathlib.Path, repo: str) -> None:
 
 
 TF_ART = "tokenfuse/contracts/tokenfuse-constants.json"
+
+
+def tf_step(root: pathlib.Path, model: str, day: str, input_: int, output: int = 4_125_000,
+            cache_read: int = 82_500, write: int | None = None) -> None:
+    """Give one row of the gateway's book a dated step, in the artifact's shape.
+    The defaults are the rates of the fixture's google/gemini-3.8-flash row."""
+    write = 825_000 if write is None else write
+    step = json.dumps({
+        "from": day,
+        "rates": {
+            "input_per_mtok_microusd": input_,
+            "cache_read_per_mtok_microusd": cache_read,
+            "cache_write_per_mtok_microusd": write,
+            "cache_write_1h_per_mtok_microusd": write,
+            "output_per_mtok_microusd": output,
+            "step": 1,
+        },
+        "long_context": None,
+    })
+    edit(root, TF_ART,
+         f'{{"model": "{model}", "status": "not_announced", "via": null, "price_ends": null, "steps": []}}',
+         f'{{"model": "{model}", "status": "steps", "via": null, "price_ends": null, "steps": [{step}]}}')
+
+
+#: A Gemini 4 table as the real page writes it: a cache-write column whose price
+#: a footnote dates.
+_NEON_TABLE = (
+    "<table>\n<tr><th>Model</th><th>Type</th><th>Region</th><th>Price (/1M tokens)</th>"
+    "<th>Price (/1M tokens) * Cache read</th><th>Price (/1M tokens) Cache write</th></tr>\n"
+    "<tr><td>Gemini 4 Neon</td><td>Input (text, image, video, audio)</td><td>Global</td>"
+    "<td>$3.00</td><td>$0.15</td><td>$3.75 ***</td></tr>\n"
+    "<tr><td></td><td></td><td>Non-global</td><td>$3.30</td><td>$0.165</td><td>$4.125 ***</td></tr>\n"
+    "<tr><td></td><td>Text output (response and reasoning)</td><td>Global</td>"
+    "<td>$15.00</td><td>N/A</td><td>N/A</td></tr>\n"
+    "<tr><td></td><td></td><td>Non-global</td><td>$16.50</td><td>N/A</td><td>N/A</td></tr>\n"
+    "</table><p>*** Pricing for cache write effective {effective}</p>\n"
+)
+
+
+def gemini_4_neon(root: pathlib.Path, write: int, effective: str = "October 1, 2026",
+                  day: str = "2026-10-01") -> None:
+    """A google/gemini-4-neon row in the gateway's book with a step for the
+    cache write the page dates, and that table on the page."""
+    edit(root, f"{PRICE_DIR}/vertex.html", "</table></div></div>\n",
+         "</table>" + _NEON_TABLE.replace("{effective}", effective).removesuffix("</table>") + "</div></div>\n")
+    edit(root, TF_ART, '"models": [\n',
+         '"models": [\n      { "model": "google/gemini-4-neon", "input_per_mtok_microusd": 3300000, '
+         '"output_per_mtok_microusd": 16500000, "cache_read_per_mtok_microusd": 165000, '
+         '"cache_write_per_mtok_microusd": 3300000, "cache_write_1h_per_mtok_microusd": 3300000 },\n')
+    edit(root, TF_ART, '"schedule": [\n',
+         '"schedule": [\n      {"model": "google/gemini-4-neon", "status": "not_announced", "via": null, '
+         '"price_ends": null, "steps": []},\n')
+    tf_step(root, "google/gemini-4-neon", day, 3_300_000, 16_500_000, 165_000, write)
 
 
 def _baseline_edit(root: pathlib.Path, repo: str, fn) -> None:
@@ -4041,8 +4102,8 @@ MUTATIONS: dict[str, list[tuple[str, callable]]] = {
                            '"model": "claude-haiku-5-5", "input_per_mtok_microusd": 100000, "output_per_mtok_microusd": 2500000'),
         ),
         (
-            # The book has no effective date: the day a dated price takes
-            # effect, a row still at the old one is wrong.
+            # The day a dated price takes effect, a row with no step of its
+            # own for it is wrong.
             "a dated price change has taken effect and the row kept the old price",
             lambda r: [
                 edit(r, f"{PRICE_DIR}/vertex.html", "through December 31, 2026", "through October 1, 2026", every=True),
@@ -4105,6 +4166,47 @@ MUTATIONS: dict[str, list[tuple[str, callable]]] = {
             lambda r: edit(r, TF_ART,
                            '"model": "claude-haiku-5-5", "input_per_mtok_microusd": 100000, "output_per_mtok_microusd": 500000, "cache_read_per_mtok_microusd": 10000, "cache_write_per_mtok_microusd": 125000, "cache_write_1h_per_mtok_microusd": 200000',
                            '"model": "claude-haiku-5-5", "input_per_mtok_microusd": 500000, "output_per_mtok_microusd": 2500000, "cache_read_per_mtok_microusd": 50000, "cache_write_per_mtok_microusd": 625000, "cache_write_1h_per_mtok_microusd": 1000000'),
+        ),
+        # Dated prices: a row is compared at the price its own schedule gives it
+        # on the day. Each case below is red only where the day is read right.
+        (
+            # Red only if the step is applied: the base price agrees.
+            "a step in effect carries a price the vendor does not",
+            lambda r: tf_step(r, "google/gemini-3.8-flash", "2026-10-01", 990_000),
+        ),
+        (
+            # Applied a day late, the base price would agree.
+            "a step taking effect today carries a price the vendor does not",
+            lambda r: tf_step(r, "google/gemini-3.8-flash", fixture.PRICE_TODAY, 990_000),
+        ),
+        (
+            # The row is wrong today and its step, right, begins tomorrow.
+            # Applied a day early, the step would hide the wrong row.
+            "a wrong row whose right price is dated tomorrow",
+            lambda r: [
+                edit(r, TF_ART,
+                     '"model": "google/gemini-3.8-flash", "input_per_mtok_microusd": 825000',
+                     '"model": "google/gemini-3.8-flash", "input_per_mtok_microusd": 990000'),
+                tf_step(r, "google/gemini-3.8-flash", "2026-10-14", 825_000),
+            ],
+        ),
+        (
+            # Red only if the reroute is read: the mirror then bills the row as
+            # another model, whose cache read is twice the row's.
+            "the mirror reroutes a row to a model at another price",
+            lambda r: edit(r, "verdryx/verdryx/pricing.py", "        return book\n",
+                           '        book.with_reroute("claude-sonnet-5-5", None, "gpt-6-sol")\n        return book\n'),
+        ),
+        (
+            "the mirror's step in effect carries a price the vendor does not",
+            lambda r: edit(r, "verdryx/verdryx/pricing.py", "PriceStep(date(2027, 1, 1), flash_standard)",
+                           "PriceStep(date(2026, 10, 1), flash_standard)"),
+        ),
+        (
+            # A cache write Vertex prices from a date is judged from that date,
+            # on an id that names Vertex.
+            "a step's cache-write price differs from the one Vertex dates",
+            lambda r: gemini_4_neon(r, write=3_300_000),
         ),
         # served-by: a row the vendor reroutes to another model is held to that
         # model's row in the same table, every component and every tier.
@@ -4208,6 +4310,35 @@ MUTATIONS: dict[str, list[tuple[str, callable]]] = {
          lambda r: edit(r, TF_ART, '    "long_context": [\n', '    "long_context": "see long_context_rows",\n    "long_context_rows": [\n')),
         ("a long-prompt tier with no threshold",
          lambda r: edit(r, TF_ART, '"above_prompt_tokens": 272000', '"above_prompt_tokens": "lots"')),
+        # A schedule that cannot be read is never answered with the base price:
+        # every base row in these agrees with the page.
+        ("the gateway's book has no schedule at all",
+         lambda r: edit(r, TF_ART, '"schedule": [', '"schedule_moved": [')),
+        ("the schedule is not a list",
+         lambda r: edit(r, TF_ART, '"schedule": [', '"schedule": "see elsewhere", "was": [')),
+        ("a model with no schedule row",
+         lambda r: edit(r, TF_ART, '{"model": "gpt-4o", "status"', '{"model": "gpt-4o-renamed", "status"')),
+        ("a schedule status the reader does not know",
+         lambda r: edit(r, TF_ART, '"status": "not_announced"', '"status": "maybe"')),
+        ("a step whose date cannot be read",
+         lambda r: tf_step(r, "google/gemini-3.8-flash", "January 2027", 825_000)),
+        ("a step dated the 13th month",
+         lambda r: tf_step(r, "google/gemini-3.8-flash", "2026-13-01", 825_000)),
+        ("a step with no rate for a component",
+         lambda r: [tf_step(r, "google/gemini-3.8-flash", "2027-01-01", 825_000),
+                    edit(r, TF_ART, '"output_per_mtok_microusd": 4125000, "step"', '"step"')]),
+        ("a step that does not say what its long-prompt tier is",
+         lambda r: [tf_step(r, "google/gemini-3.8-flash", "2027-01-01", 825_000),
+                    edit(r, TF_ART, ', "long_context": null}]', '}]')]),
+        ("the mirror's step is dated by something the reader cannot evaluate",
+         lambda r: edit(r, "verdryx/verdryx/pricing.py", "PriceStep(date(2027, 1, 1), flash_standard)",
+                        "PriceStep(NEW_YEAR, flash_standard)")),
+        ("the mirror schedules a price under a condition",
+         lambda r: edit(r, "verdryx/verdryx/pricing.py", '        for vertex_flash in ("google/gemini-3.8-flash",):',
+                        '        if FLASH:\n         for vertex_flash in ("google/gemini-3.8-flash",):')),
+        ("the mirror reroutes a row to one it does not have",
+         lambda r: edit(r, "verdryx/verdryx/pricing.py", "        return book\n",
+                        '        book.with_reroute("gpt-4o", None, "gpt-9")\n        return book\n')),
         ("the mirror gains a long-prompt tier in a shape the reader cannot read",
          lambda r: edit(r, "verdryx/verdryx/pricing.py", '.with_price("gpt-6-sol"', '.with_long_context("gpt-6-sol", "long")\n            .with_price("gpt-6-sol"')),
     ],
@@ -4331,6 +4462,57 @@ MUTATIONS: dict[str, list[tuple[str, callable]]] = {
         lambda r: [registry_price(r, repo, lambda e: e.pop("price_table")) for repo in ("tokenfuse", "verdryx", "costcrew")],
     )],
 }
+
+
+def dated_prices_are_read_by_day(base: pathlib.Path, work: pathlib.Path, registry: pathlib.Path) -> list[str]:
+    """The green half of the dated-price cases: a step that matches the vendor
+    passes from its day and raises no WARN ahead of it; one that does not is
+    named ahead of it."""
+    TEETH_RAN.append("c23.dated-prices-by-day")
+    problems: list[str] = []
+
+    def at(case, day):
+        return run_c23(case, registry, ESTATE_GATES_TODAY=day,
+                       ESTATE_GATES_PRICE_SOURCES=str(case / PRICE_DIR),
+                       ESTATE_GATES_PRICE_EXCEPTIONS=str(case / fixture.PRICE_EXCEPTIONS_FILE))
+
+    def warns(text):
+        return "\n".join(line for line in text.splitlines() if "WARN:" in line)
+
+    # The mirror has its step and the book has none: only the book is named.
+    _v, _i, text, _ = at(base, "2026-12-10")
+    if "tokenfuse:google/gemini-3.8-flash" not in warns(text) or "verdryx:google/gemini-3.8-flash" in warns(text):
+        problems.append(f"C23 three weeks ahead did not warn about the book's row alone:\n{warns(text)[:600]}")
+
+    stepped = fresh_copy(base, work, 910)
+    tf_step(stepped, "google/gemini-3.8-flash", "2027-01-01", 1_650_000, 8_250_000, 165_000)
+    _v, _i, text, _ = at(stepped, "2026-12-10")
+    if "google/gemini-3.8-flash" in warns(text):
+        problems.append(f"a step that matches the announced price still raised a WARN:\n{warns(text)[:600]}")
+    _v, _i, text, _ = at(stepped, "2027-01-01")
+    for repo in ("tokenfuse", "verdryx"):
+        if f"ok   [c23.row:{repo}:google/gemini-3.8-flash]" not in text:
+            problems.append(f"on the day of a matching step, {repo}'s google/gemini-3.8-flash row did not pass")
+
+    wrong = fresh_copy(base, work, 911)
+    tf_step(wrong, "google/gemini-3.8-flash", "2027-01-01", 1_700_000, 8_250_000, 165_000)
+    _v, ids, text, _ = at(wrong, "2026-12-10")
+    if "tokenfuse:google/gemini-3.8-flash" not in warns(text) or "1.7" not in warns(text):
+        problems.append(f"a step that differs from the announced price was not named ahead:\n{warns(text)[:600]}")
+
+    # A step the vendor announces nothing for is named too.
+    alone = fresh_copy(base, work, 912)
+    tf_step(alone, "google/gemini-3.8-flash", "2026-11-01", 990_000)
+    _v, _i, text, _ = at(alone, "2026-10-13")
+    if "tokenfuse:google/gemini-3.8-flash" not in warns(text) or "2026-11-01" not in warns(text):
+        problems.append(f"a step the vendor does not announce was not named ahead:\n{warns(text)[:600]}")
+
+    neon = fresh_copy(base, work, 913)
+    gemini_4_neon(neon, write=4_125_000)
+    _v, _i, text, _ = at(neon, "2026-10-13")
+    if "ok   [c23.row:tokenfuse:google/gemini-4-neon]" not in text:
+        problems.append("a step carrying the cache-write price Vertex dates did not pass on that row")
+    return problems
 
 
 def reordered_signer_tables_pass(base: pathlib.Path, work: pathlib.Path, registry: pathlib.Path, expectations: pathlib.Path) -> list[str]:
@@ -4700,6 +4882,7 @@ def main() -> int:
                     "C23 on 2026-12-10, three weeks before a dated Vertex price change, "
                     f"did not stay clean and print the WARN line (verdict {verdict}).\n{text[-600:]}"
                 )
+            problems += dated_prices_are_read_by_day(base, work, registry)
             verdict, ids, text, _ = run_c23(base, registry, ESTATE_GATES_TODAY="2027-01-02",
                                             ESTATE_GATES_PRICE_SOURCES=str(pages),
                                             ESTATE_GATES_PRICE_EXCEPTIONS=excs)

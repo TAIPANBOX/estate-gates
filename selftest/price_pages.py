@@ -150,9 +150,19 @@ def golden() -> list[str]:
     expect("Vertex Gemini 4 Carbon, global, from 2026-12-01",
            _offer(g4, "gemini-4-carbon", "global", "", datetime.date(2026, 12, 1)),
            {"input": 4.0, "cache_read": 0.2, "output": 20.0})
-    dated = sorted({m for m, offers in g4.models.items() for x in offers if "cache_write" in x.prices
-                    or x.prices.get("input") in (3.75, 4.125, 1.875, 2.0625)})
-    expect("Vertex: the dated cache-write column is never read as a price", dated, [])
+    # The cache-write column states a price with a footnote dating it: it is a
+    # component from that day and absent before it, never a price in effect.
+    jan11, jan12 = datetime.date(2027, 1, 11), datetime.date(2027, 1, 12)
+    for model, endpoint, write in (("gemini-4-neon", "global", 3.75), ("gemini-4-neon", "regional", 4.125),
+                                   ("gemini-4-hydrogen", "global", 1.875), ("gemini-4-hydrogen", "regional", 2.0625)):
+        before = _offer(g4, model, endpoint, "", jan11) or {}
+        after = _offer(g4, model, endpoint, "", jan12) or {}
+        expect(f"Vertex {model} {endpoint}: no cache-write price before its date", before.get("cache_write"), None)
+        expect(f"Vertex {model} {endpoint}: the dated cache-write price from its date", after.get("cache_write"), write)
+        expect(f"Vertex {model} {endpoint}: input unchanged across that date", after.get("input"), before.get("input"))
+    dated = sorted({m for m, offers in g4.models.items() for x in offers
+                    if x.prices.get("input") in (3.75, 4.125, 1.875, 2.0625)})
+    expect("Vertex: a cache-write price is never read as an input price", dated, [])
     priority = [m for m, offers in g.models.items() for x in offers if x.prices.get("input") in (3.6, 2.7, 2.25)]
     expect("Vertex prices read off a Priority tab", priority, [])
     expect("Vertex marks current models", g.current, None)
@@ -172,7 +182,7 @@ def golden() -> list[str]:
     )
     for src in shapes:
         expect(f"verdryx long tier read from {src.split('with_long_context', 1)[1]}",
-               P.verdryx_rows(src, "shape").long, {"m": [(100000, {"input": 5.0, "output": 10.0, "cache_read": 0.5, "cache_write": 6.0})]})
+               P.verdryx_rows(src, "shape", today).long, {"m": [(100000, {"input": 5.0, "output": 10.0, "cache_read": 0.5, "cache_write": 6.0})]})
     return problems
 
 
@@ -446,7 +456,7 @@ def hostile() -> list[str]:
     for fmt, cases in TABLE_HOSTILE.items():
         reader = P.TABLE_READERS[fmt]
         for k, bad in enumerate(cases):
-            call(f"{fmt} reader on hostile input #{k}", lambda t: reader(t, "hostile"), bad)
+            call(f"{fmt} reader on hostile input #{k}", lambda t: reader(t, "hostile", datetime.date(2027, 1, 1)), bad)
     # Every finding here must name its seed, and one crash class must not drown
     # the rest: keep the first few of each reader.
     seen: dict[str, int] = {}

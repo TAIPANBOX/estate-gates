@@ -555,9 +555,15 @@ both sides (tokenfuse's `price_book.long_context`, verdryx's
 `.with_long_context`, the vendors' "over 100,000 / 200K / 272K tokens"
 prices): a table that can carry a tier must carry the vendor's threshold and
 long price and no tier the vendor does not have; a flat table may carry
-either tier. A dated change within 30 days is a WARN line on every run, and
-red the day it takes effect. A disagreement a repository chose on purpose
-(tokenfuse's dearer dated rate for Gemini 3.x Flash; a long-prompt tier the
+either tier. A row is compared at the price its own table gives it that day:
+tokenfuse's `price_book.schedule` and verdryx's `with_schedule` and
+`with_reroute` are read with the rows, and a schedule that cannot be read makes
+the table unreadable rather than leaving the undated row to stand in. A dated
+change within 30 days that some row will not match, the vendor's or a table's
+own, is a WARN line naming the row, and the row is red the day it takes effect.
+Vertex AI's dated cache-write fee is compared from its date on the `google/`
+ids. A disagreement a repository chose on purpose
+(a long-prompt tier the
 vendor's page does not state, which is `tier-not-on-page`) is recorded in `expectations/model-prices.json`
 with its reason and printed as an EXCEPTION every run; an exception that
 excuses nothing is red, so a dated one has to be removed the day its price

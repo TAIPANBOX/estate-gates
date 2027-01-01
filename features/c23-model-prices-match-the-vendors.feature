@@ -64,6 +64,21 @@ Feature: Every built-in model price table matches the vendors' current prices
     And on that date a row still at the old price is refused
 
   @fires:c23.price-differs
+  @teeth:c23.dated-prices-by-day
+  Scenario: A table dates its own price changes
+    Given a table carries a row's dated prices beside the row
+    When the estate is read on any day
+    Then the row is compared at the price its own dates give it that day, no earlier and no later
+    And a dated change ahead that matches the vendor's announced price raises no warning
+    And one that does not match is named with its row before the day, and refused on the day
+
+  @fires:c23.table-unreadable
+  Scenario: A table's dated prices cannot be read
+    Given a table's schedule is missing, misshapen, or carries a date that is not a date
+    When the estate is read
+    Then the table is refused as unreadable, and its undated rows are not compared in their place
+
+  @fires:c23.price-differs
   Scenario: A model is priced by prompt length
     Given a vendor prices a model higher above a prompt-length threshold
     And a table can carry a prompt-length tier

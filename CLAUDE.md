@@ -768,7 +768,9 @@ Stop and tell the user, then wait:
     A page whose shape stopped parsing is red, because then the reader needs a
     change. `@claude` 2026-10-13, the matching rules, each a reading rather
     than a decision anybody stated: a row is compared with the price in effect
-    today; an id naming a regional endpoint pays the premium the vendor's page
+    today, and from 2027-01-01 the row is the one its own table dates for today
+    (tokenfuse's `price_book.schedule`, verdryx's `with_schedule` and
+    `with_reroute`), never the undated row when the dates cannot be read; an id naming a regional endpoint pays the premium the vendor's page
     states, and an id naming none (or a model priced in prompt-length tiers)
     must equal one of the prices with every component from the same one;
     "current" is only what a vendor's page marks (Anthropic's rows above
@@ -790,7 +792,8 @@ Stop and tell the user, then wait:
     `@claude` under delegated authority): Gemini 3.6 to 3.8 Flash at the
     standard rate that takes effect on 2027-01-01, and the fallback kept below
     gpt-6-astra's long price. Recording them here is a reading of tokenfuse's
-    record, not a decision of this repository's. The second went stale on
+    record, not a decision of this repository's. The first is gone too: tokenfuse
+    dates that change in its own schedule now. The second went stale on
     2026-10-28, when OpenAI's page stopped stating gpt-6-astra's long price (it
     computes the price in script), and was removed; the long-prompt tiers of
     gpt-6-astra, gpt-6-luna and gpt-6.1-sol, which the page no longer states
@@ -826,7 +829,7 @@ Stop and tell the user, then wait:
     differently from neither and reports the page. Which models are current is
     the flagship table's to say. `@claude` 2026-10-28, a reading and not a
     decision: a group's own latest rows are not counted current.
-    *(gate: `gates/c23-model-prices-match-the-vendors.py`, fifty-nine cases
+    *(gate: `gates/c23-model-prices-match-the-vendors.py`, eighty-five cases
     across nine findings in `selftest.py`, among them a price one percent
     off, a regional profile at the list price, an unnamed-endpoint row and a
     tiered row each mixing two prices, a dated change taking effect, a tier at
@@ -837,7 +840,11 @@ Stop and tell the user, then wait:
     exceptions; for `served-by`, three rows that differ from their replacement
     (a price, the mirror's price, a tier the replacement lacks) and six stale or
     invalid records (no replacement row, nothing excused, the row gone, no
-    source, the row as its own replacement, a start after today), with property
+    source, the row as its own replacement, a start after today); for dated prices, a step
+    in effect, one taking effect today and a wrong row whose right price is dated
+    tomorrow, the mirror's step and reroute, a dated cache-write fee, and a schedule or a step
+    that cannot be read, with `dated_prices_are_read_by_day` requiring that a
+    matching step passes from its day and warns of nothing ahead of it, with property
     6a requiring the EXCEPTION line on a clean run; property 6 of `selftest.py` proves the WARN line before a
     dated change, the red and the stale exception the day after, and NOT
     MEASURED plus exit 2 for a page nobody could fetch; property 7 runs

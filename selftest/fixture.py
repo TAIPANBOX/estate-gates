@@ -28,6 +28,8 @@ reads it; there is nothing decorative.
 
 from __future__ import annotations
 
+import json
+
 # ---------------------------------------------------------------- schemas
 
 EVENT_V01 = """{
@@ -523,6 +525,21 @@ CONSTANTS_JSON = """{
 # The tool-call argument cap, both sides (C3's fourth mirror). The comment lines
 # next to each constant quote the OLD value on purpose: a check that reads
 # comments would read 16 KiB here, and the baseline must stay green with it.
+def _with_schedule(constants: str) -> str:
+    """tokenfuse publishes one `price_book.schedule` row per model, and C23
+    refuses a book with a model that has none. Written one row a line, so a
+    mutation can edit one row's text."""
+    models = json.loads(constants)["price_book"]["models"]
+    rows = ",\n".join(
+        '      {"model": %s, "status": "not_announced", "via": null, "price_ends": null, "steps": []}'
+        % json.dumps(m["model"])
+        for m in models
+    )
+    return constants.replace('"price_book": {\n', '"price_book": {\n    "schedule": [\n' + rows + '\n    ],\n', 1)
+
+
+CONSTANTS_JSON = _with_schedule(CONSTANTS_JSON)
+
 WARDRYX_RS = """//! The wardryx client: tool calls are sent to the policy plane.
 
 /// Tool-call arguments sent to wardryx. Earlier builds used `16 * 1024` here
@@ -582,7 +599,17 @@ class ModelPrice:
     cache_write_per_mtok_usd: float = 0.0
 
 
+class PriceStep:
+    pass
+
+
 class PriceBook:
+    def with_schedule(self, model, steps):
+        return self
+
+    def with_reroute(self, model, on, served_by):
+        return self
+
     def with_price(self, model, price):
         return self
 
@@ -591,7 +618,7 @@ class PriceBook:
 
     @classmethod
     def default(cls):
-        return (
+        book = (
             cls()
             .with_price("claude-haiku", ModelPrice(0.80, 4.0, 0.08, 1.0))
             .with_price("gpt-4o", ModelPrice(2.50, 10.00, 1.25, 2.50))
@@ -605,6 +632,10 @@ class PriceBook:
             .with_price("gemini-2.5-pro", ModelPrice(1.65, 8.25, 0.165, 1.65))
             .with_fallback(ModelPrice(15.0, 75.0, 1.5, 18.75))
         )
+        flash_standard = ModelPrice(1.65, 8.25, 0.165, 1.65)
+        for vertex_flash in ("google/gemini-3.8-flash",):
+            book.with_schedule(vertex_flash, [PriceStep(date(2027, 1, 1), flash_standard)])
+        return book
 '''
 
 PASSPORT_GO = """package passport

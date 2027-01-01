@@ -76,15 +76,18 @@ listed as not judged rather than called absent.
 Only components BOTH sides state are compared. A vendor that states no cache
 write price is not a disagreement with a table that wrote one.
 
-DATED PRICES. The tokenfuse book has no effective date, so a row is compared
-with the price in effect today (UTC; ESTATE_GATES_TODAY overrides it for the
-self-test). A dated change within 30 days is printed as a WARN line on every
-run; on the day it takes effect a row still at the old price is red.
+DATED PRICES. A row is compared at the price its own table gives it today
+(`price_book.schedule` in tokenfuse, `.with_schedule` and `.with_reroute` in
+verdryx; costcrew's table carries no dates) with the vendor's price in effect
+today (UTC; ESTATE_GATES_TODAY overrides it for the self-test). A schedule that
+cannot be read is `c23.table-unreadable`, never the base price. Each dated
+change ahead, the vendor's or a table's own, is printed with the rows that will
+not match on that day, as a WARN line when it is within 30 days; on the day
+itself such a row is red. Vertex AI's dated cache-write fee is judged, from its
+date, on the ids that name Vertex.
 
 RECORDED CHOICES. A repository may choose a disagreement on purpose: tokenfuse
-carries Gemini 3.6 to 3.8 Flash at the standard rate that takes effect on
-2027-01-01 (the dearer of two dated rates; its invariant 99, decision 2).
-It also kept its fallback below gpt-6-astra's long-prompt price (decision 6)
+kept its fallback below gpt-6-astra's long-prompt price (decision 6)
 until 2026-10-28, when OpenAI's page stopped stating that price and the
 record of it went stale. A long-prompt tier the page does not state is
 recorded as `tier-not-on-page`. A row the vendor serves with another model,
@@ -264,6 +267,7 @@ class Table:
 
     def __init__(self, repo, path, fmt, where, data, every_current, why):
         self.repo, self.path, self.fmt, self.where = repo, path, fmt, where
+        self.data = data
         self.rows, self.fallback, self.long = data.rows, data.fallback, data.long
         self.every_current, self.why = every_current, why
 
@@ -531,7 +535,8 @@ class Exceptions:
 # ----------------------------------------------------------- row printing
 
 
-def suggested(fmt: str, key: str, prices: dict, url: str, day: datetime.date, above: int | None = None) -> str:
+def suggested(fmt: str, key: str, prices: dict, url: str, day: datetime.date, above: int | None = None,
+              step: datetime.date | None = None) -> str:
     """The row as it should read, in the table's own format."""
     if fmt == "tokenfuse-constants":
         row = {"model": key}
@@ -541,6 +546,8 @@ def suggested(fmt: str, key: str, prices: dict, url: str, day: datetime.date, ab
             if comp in prices:
                 row[field] = round(prices[comp] * 1e6)
         where = "price_book.long_context" if above is not None else "price_book.models"
+        if step is not None:
+            where = f"the step from {step.isoformat()} in price_book.schedule"
         return f"{json.dumps(row)}  (in {where})"
     if fmt == "verdryx-pricebook":
         args = ", ".join(P.fmt(prices.get(c, 0.0)) for c in P._VERDRYX_ORDER)
@@ -564,7 +571,7 @@ def fmt_prices(p: dict) -> str:
 # ------------------------------------------------------------------- run
 
 
-def _subjects(c: E.Check, estate: E.Estate) -> list[Table]:
+def _subjects(c: E.Check, estate: E.Estate, day: datetime.date) -> list[Table]:
     declared = [(r, e["price_table"]) for r, e in sorted(estate.repos.items()) if "price_table" in e]
     if not declared:
         c.missing(
@@ -610,7 +617,7 @@ def _subjects(c: E.Check, estate: E.Estate) -> list[Table]:
             continue
         where = estate.where(repo, path)
         try:
-            data = reader(text, where)
+            data = reader(text, where, day)
         except E.Missing as m:
             c.missing("c23.table-unreadable", f"{repo}'s price table could not be read: {m}.")
             continue
@@ -663,7 +670,7 @@ def _differs(c, t, key, row, v, label, cands, exc, ekey, tiers, day, above=None)
     entry = exc.ask(ekey)
     if entry:
         start = datetime.date.fromisoformat(str(entry["price_from"]))
-        later = [o for o in P.candidates(v.models.get(label[1], []), label[2], start, tiers)
+        later = [o for o in P.candidates(P.offers_for(v, key, label[1]) or [], label[2], start, tiers)
                  if P.shared(row, o) and (above is None or o.above == above)]
         ok = [o for o in later if not P.mismatches(row, o)]
         if ok:
@@ -674,14 +681,15 @@ def _differs(c, t, key, row, v, label, cands, exc, ekey, tiers, day, above=None)
     fixed = dict(row)
     fixed.update({k: best.prices[k] for k in P.shared(row, best)})
     detail = [
-        f"  ours:     {t.where}, row {key!r}" + (f", tier above {above:,} prompt tokens" if above else ""),
+        f"  ours:     {t.where}, row {key!r}" + (f", tier above {above:,} prompt tokens" if above else "")
+        + (f", as its own dated price from {t.data.since[key].isoformat()} sets it" if key in t.data.since else ""),
         f"  official: {v.url}, {label[0]}, {best.describe()}",
     ]
     for comp in P.mismatches(row, best):
         detail.append(f"  {comp}: ours {P.fmt(row[comp])}, official {P.fmt(best.prices[comp])} (USD per 1M tokens)")
     if len(cands) > 1:
         detail.append(f"  ({len(cands)} official prices apply to this id; it matches none of them, the nearest is shown)")
-    detail.append(f"  should read: {suggested(t.fmt, key, fixed, v.url, day, above)}")
+    detail.append(f"  should read: {suggested(t.fmt, key, fixed, v.url, day, above, t.data.since.get(key))}")
     kept = [k for k in P.COMPONENTS if k in row and k not in best.prices]
     if kept:
         detail.append(f"  ({', '.join(kept)}: not stated by {v.name}, kept as the table has them; the table's own rule decides)")
@@ -712,7 +720,7 @@ def _served_row(c, t, key, row, tg, sb, vendors, exc, day, tiers) -> bool:
         return True
     # Excuses nothing: the row agrees with the page's own price for its id.
     v = vendors.get(tg.vendor) if tg and tg.vendor != "openrouter" else None
-    offers = v.models.get(tg.model) if v else None
+    offers = P.offers_for(v, key, tg.model) if v else None
     if offers:
         own = [o for o in P.candidates(offers, tg.endpoint, day, tiers) if P.shared(row, o) and not P.mismatches(row, o)]
         if own:
@@ -766,7 +774,7 @@ def run(estate: E.Estate) -> E.Check:
     fetch = Fetcher()
     c.note(f"Vendor prices read from {fetch.label()}; today is {day.isoformat()} (UTC).")
 
-    tables = _subjects(c, estate)
+    tables = _subjects(c, estate, day)
     exc = Exceptions(c, day)
     if not tables:
         return c
@@ -777,6 +785,7 @@ def run(estate: E.Estate) -> E.Check:
     vendors, unmeasured = _fetch_vendors(c, estate, fetch, needed)
 
     compared: dict[tuple[str, str], P.Vendor] = {}
+    held: dict[str, dict[str, str]] = {}  # repo -> row -> the row that serves it
     failed_models: set[tuple[str, str]] = set()
 
     # -- every row against the vendor's price in effect today -----------------
@@ -789,6 +798,7 @@ def run(estate: E.Estate) -> E.Check:
             sb = exc.served_by(t.repo, key)
             if sb and _served_row(c, t, key, row, tg, sb, vendors, exc, day, tiers):
                 served_rows.add(key)
+                held.setdefault(t.repo, {})[key] = sb[1]["replacement"]
                 matched += 1
                 continue
             if tg is None:
@@ -806,7 +816,7 @@ def run(estate: E.Estate) -> E.Check:
             if v is None:
                 unjudged.append(key)
                 continue
-            offers = v.models.get(tg.model)
+            offers = P.offers_for(v, key, tg.model)
             if not offers:
                 notlisted.append(key)
                 continue
@@ -863,7 +873,7 @@ def run(estate: E.Estate) -> E.Check:
                 continue
             if key not in t.rows:
                 c.note(f"{t.repo}: {key} has a prompt-length tier and no base row.")
-            offers = v.models.get(tg.model)
+            offers = P.offers_for(v, key, tg.model)
             if not offers:
                 notlisted.append(f"{key} (tier)")
                 continue
@@ -1038,26 +1048,7 @@ def run(estate: E.Estate) -> E.Check:
     exc.finish_served(c, read_repos)
 
     # -- dated changes ahead ----------------------------------------------------
-    horizon = day + datetime.timedelta(days=WARN_DAYS)
-    seen_changes = set()
-    for (vk, mid), v in sorted(compared.items()):
-        for o in v.models.get(mid, []):
-            when = None
-            if o.start and o.start > day:
-                when = o.start
-            elif o.end and o.end >= day:
-                when = o.end + datetime.timedelta(days=1)
-            if when is None or (vk, mid, when) in seen_changes:
-                continue
-            seen_changes.add((vk, mid, when))
-            new = [x for x in v.models[mid] if x.in_effect(when) and x.endpoint in ("global", "any") and x.above is None]
-            what = f"{v.name} {v.names.get(mid, mid)} changes price on {when.isoformat()}"
-            if new:
-                what += f" (global then: {fmt_prices(new[0].prices)})"
-            if when <= horizon:
-                c.note(f"WARN: {what}, within {WARN_DAYS} days. A row still at today's price goes red that day.")
-            else:
-                c.note(f"{what}, more than {WARN_DAYS} days away.")
+    _ahead(c, tables, resolved, vendors, compared, held, day)
 
     # -- secondary signal --------------------------------------------------------
     _secondary(c, estate, fetch, vendors, sorted((k for k in compared if k[0] in P.FIRST_PARTY_TAG and (k in failed_models or k[1] in (vendors[k[0]].current or [])))), day)
@@ -1088,6 +1079,97 @@ def run(estate: E.Estate) -> E.Check:
 
     exc.finish_causes(c, evaluable_row)
     return c
+
+
+def _disagrees(at: P.TableData, key: str, offers: list, endpoint: str, when: datetime.date) -> str | None:
+    """Why the row as its table gives it on `when` does not match the vendor's
+    price for that day, or None."""
+    row = at.rows[key]
+    tiers = "base" if at.long is not None else "all"
+    cands = [o for o in P.candidates(offers, endpoint, when, tiers) if P.shared(row, o)]
+    if not cands:
+        return f"carries {fmt_prices(row)}, and the page states no price for it then"
+    if all(P.mismatches(row, o) for o in cands):
+        best = min(cands, key=lambda o: (len(P.mismatches(row, o)), P.distance(row, o)))
+        return (f"carries {fmt_prices({k: row[k] for k in P.shared(row, best)})} then, "
+                f"the page {fmt_prices({k: best.prices[k] for k in P.shared(row, best)})}")
+    if at.long is None:
+        return None
+    longs = [o for o in P.candidates(offers, endpoint, when, "long")]
+    mine = at.long.get(key, [])
+    if longs and not mine:
+        return f"has no tier above {longs[0].above:,} prompt tokens then, and the page prices one"
+    for above, tier in mine:
+        same = [o for o in longs if o.above == above and P.shared(tier, o)]
+        if longs and not any(not P.mismatches(tier, o) for o in same):
+            return f"carries {fmt_prices(tier)} above {above:,} prompt tokens then, which is not the page's"
+    return None
+
+
+def _ahead(c, tables, resolved, vendors, compared, held, day) -> None:
+    """Every dated change after today, the vendor's or a table's own, with the
+    rows that will not match the vendor's page on that day. Notes, not findings:
+    on the day itself the same row is red."""
+    horizon = day + datetime.timedelta(days=WARN_DAYS)
+
+    def moves(offers) -> set:
+        days = set()
+        for o in offers:
+            if o.start and o.start > day:
+                days.add(o.start)
+            elif o.end and o.end >= day:
+                days.add(o.end + datetime.timedelta(days=1))
+        return days
+
+    announced = {(vk, mid, when): [] for (vk, mid), v in compared.items() for when in moves(v.models.get(mid, []))}
+    priced: dict[tuple, int] = {}
+    own: list = []
+    later: dict[tuple, P.TableData] = {}
+    for t in tables:
+        served = held.get(t.repo, {})
+        for key in sorted(t.rows):
+            tg = resolved[t.repo][key]
+            v = vendors.get(tg.vendor) if tg and tg.vendor != "openrouter" else None
+            offers = P.offers_for(v, key, tg.model) if v else None
+            if not offers:
+                continue
+            theirs = moves(offers)
+            for when in sorted(theirs | {d for d in t.data.changes(key) if d > day}):
+                at = later.setdefault((t.repo, when), t.data.on(when))
+                rep = served.get(key)
+                if rep:
+                    why = None
+                    if rep in at.rows and any(not P.exact(at.rows[key][k], at.rows[rep][k])
+                                              for k in at.rows[key] if k in at.rows[rep]):
+                        why = f"carries {fmt_prices(at.rows[key])} then, {rep}, which serves it, {fmt_prices(at.rows[rep])}"
+                else:
+                    why = _disagrees(at, key, offers, tg.endpoint, when)
+                slot = (tg.vendor, tg.model, when)
+                if when in theirs and slot in announced:
+                    priced[slot] = priced.get(slot, 0) + 1
+                    if why:
+                        announced[slot].append(f"{t.repo}:{key} {why}")
+                elif why:
+                    own.append((when, f"{t.repo}:{key}", why))
+
+    def say(when, text) -> None:
+        c.note(f"WARN: {text}" if when <= horizon else text)
+
+    for (vk, mid, when), bad in sorted(announced.items()):
+        v = vendors[vk]
+        new = [x for x in v.models[mid] if x.in_effect(when) and x.endpoint in ("global", "any") and x.above is None]
+        what = f"{v.name} {v.names.get(mid, mid)} changes price on {when.isoformat()}"
+        if new:
+            what += f" (global then: {fmt_prices(new[0].prices)})"
+        what += f", within {WARN_DAYS} days" if when <= horizon else f", more than {WARN_DAYS} days away"
+        if bad:
+            say(when, f"{what}. Red that day unless changed: {'; '.join(bad)}.")
+        else:
+            c.note(f"{what}. Every table row priced from it ({priced.get((vk, mid, when), 0)}) carries that price "
+                   f"from that day.")
+    for when, rid, why in sorted(own):
+        say(when, f"{rid} changes price on {when.isoformat()} by its table's own dates, which the vendor's page "
+                  f"does not match: it {why}. Red that day unless changed.")
 
 
 def _openrouter_row(c, estate, fetch, t, key, row, oid, exc, day) -> bool | None:

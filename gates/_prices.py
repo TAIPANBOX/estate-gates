@@ -17,6 +17,13 @@ The tokenfuse artifact stores micro-dollars per million tokens and states its
 unit; a reader that does not recognise the unit refuses rather than guesses,
 because a 1e6 error is the mistake a price table makes.
 
+DATED PRICES. A table may carry its vendor's announced changes: tokenfuse's
+`price_book.schedule` and verdryx's `.with_schedule(...)` and
+`.with_reroute(...)`. Every reader takes the day it reads for and returns the
+rows in effect on that day, and `TableData.on(day)` answers for any other. A
+schedule that cannot be read raises: a reader that fell back to the base row
+would compare a price the table no longer charges.
+
 COMPONENTS. A price is a dict over these names, holding only the components the
 source actually states. A component a vendor does not state is ABSENT, never
 zero: OpenAI states no cache-write price for most models, and a zero there
@@ -128,7 +135,87 @@ def tokenfuse_long(book, where: str) -> dict[str, list] | None:
     return out
 
 
-def tokenfuse_artifact(text: str, where: str) -> "TableData":
+_ISO_DAY = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
+
+
+def _step_rates(entry, label: str, where: str) -> dict:
+    if not isinstance(entry, dict):
+        raise E.Missing(f"{where}: {label} has no 'rates' object")
+    out = _tf_rates(entry, label, where)
+    for comp, v in out.items():
+        if not math.isfinite(v) or v < 0:
+            raise E.Missing(f"{where}: {label} has a {_TF_FIELDS[comp]} that is not a price")
+    return out
+
+
+def _tf_step(step, label: str, where: str) -> "Step":
+    if not isinstance(step, dict):
+        raise E.Missing(f"{where}: {label} is not an object")
+    text = step.get("from")
+    if not isinstance(text, str) or not _ISO_DAY.match(text):
+        raise E.Missing(f"{where}: {label} has a 'from' that is not a YYYY-MM-DD date: {text!r}")
+    try:
+        start = datetime.date.fromisoformat(text)
+    except ValueError:
+        raise E.Missing(f"{where}: {label} has a 'from' that is not a date: {text!r}") from None
+    if "long_context" not in step:
+        raise E.Missing(f"{where}: {label} does not say what its long-prompt tier is ('long_context', or null)")
+    long = step["long_context"]
+    if long is not None:
+        above = long.get("above_prompt_tokens") if isinstance(long, dict) else None
+        if isinstance(above, bool) or not isinstance(above, int) or above <= 0:
+            raise E.Missing(f"{where}: {label}'s long_context has no positive integer above_prompt_tokens")
+        long = (above, _step_rates(long.get("rates"), f"{label}'s long_context", where))
+    return Step(start, _step_rates(step.get("rates"), label, where), long)
+
+
+def tokenfuse_schedule(book: dict, models: dict, has_tiers: bool, where: str) -> dict[str, list]:
+    """`price_book.schedule`: model -> its dated steps, in date order.
+
+    One row per model of the book. For both statuses that carry steps (`steps`,
+    and `follows` for an id the vendor serves with another model) a step is the
+    price the row is charged from that day.
+    """
+    block = book.get("schedule")
+    if not isinstance(block, list) or not block:
+        raise E.Missing(f"{where} has no 'price_book.schedule' list, so no row's dated price can be read")
+    seen: set[str] = set()
+    out: dict[str, list] = {}
+    for row in block:
+        if not isinstance(row, dict) or not isinstance(row.get("model"), str):
+            raise E.Missing(f"{where}: a schedule row has no 'model' string")
+        model = row["model"]
+        label = f"the schedule row for {model}"
+        if model in seen:
+            raise E.Missing(f"{where}: {label} appears twice")
+        seen.add(model)
+        status, steps, via = row.get("status"), row.get("steps"), row.get("via")
+        if status not in ("not_announced", "steps", "follows"):
+            raise E.Missing(f"{where}: {label} has a status this check does not know: {status!r}")
+        if not isinstance(steps, list):
+            raise E.Missing(f"{where}: {label} has no 'steps' list")
+        if (status == "not_announced" and steps) or (status == "steps" and not steps):
+            raise E.Missing(f"{where}: {label} says {status!r} and carries {len(steps)} step(s)")
+        if status == "follows" and not (isinstance(via, str) and via):
+            raise E.Missing(f"{where}: {label} follows another model and names none in 'via'")
+        read = [_tf_step(s, f"a step of {label}", where) for s in steps]
+        if any(a.start >= b.start for a, b in zip(read, read[1:])):
+            raise E.Missing(f"{where}: {label} has steps that are not in date order")
+        if not has_tiers and any(s.long for s in read):
+            raise E.Missing(f"{where}: {label} has a long-prompt tier and the book has no 'long_context' block")
+        if not read:
+            continue
+        if model not in models:
+            raise E.Missing(f"{where}: {label} carries dated steps for a model the book has no row for")
+        out[model] = read
+    uncovered = sorted(set(models) - seen)
+    if uncovered:
+        raise E.Missing(f"{where}: no schedule row for {', '.join(uncovered[:5])}"
+                        + (f" and {len(uncovered) - 5} more" if len(uncovered) > 5 else ""))
+    return out
+
+
+def tokenfuse_artifact(text: str, where: str, day: datetime.date) -> "TableData":
     try:
         data = json.loads(text)
     except ValueError as e:
@@ -136,7 +223,9 @@ def tokenfuse_artifact(text: str, where: str) -> "TableData":
     if not isinstance(data, dict):
         raise E.Missing(f"{where} is not a JSON object")
     rows, fallback = tokenfuse_book(data.get("price_book"), where)
-    return TableData(rows, fallback, tokenfuse_long(data.get("price_book"), where))
+    long = tokenfuse_long(data.get("price_book"), where)
+    steps = tokenfuse_schedule(data["price_book"], rows, long is not None, where)
+    return TableData(rows, fallback, long, steps).on(day)
 
 
 #: verdryx's ModelPrice takes (input, output, cache_read, cache_write).
@@ -249,14 +338,160 @@ def verdryx_long(pricing_py: str, where: str) -> dict[str, list] | None:
     return out if (called or defined) else None
 
 
-def verdryx_rows(pricing_py: str, where: str) -> "TableData":
+def verdryx_dated(pricing_py: str, where: str) -> tuple[dict[str, list], dict[str, tuple]]:
+    """`.with_schedule(...)` and `.with_reroute(...)`: model -> dated steps, and
+    model -> (day or None, the model it is served by).
+
+    Evaluated from the AST in the shapes a builder takes: a chained or a plain
+    call, a price named by an earlier assignment, and a `for` over a literal
+    tuple of ids. A call in any other place (under a condition, in a
+    comprehension) or with an argument that does not evaluate is refused, never
+    skipped: a skipped step would leave the base row standing for the new price.
+    """
+    try:
+        tree = ast.parse(pricing_py)
+    except SyntaxError as e:
+        raise E.Missing(f"{where} does not parse as Python ({e.msg}, line {e.lineno})") from None
+    dated = ("with_schedule", "with_reroute")
+    calls = {id(n): n for n in ast.walk(tree)
+             if isinstance(n, ast.Call) and getattr(n.func, "attr", "") in dated}
+    steps: dict[str, list] = {}
+    reroutes: dict[str, tuple] = {}
+    read: set[int] = set()
+    unknown = object()
+
+    def refuse(node, why: str):
+        raise E.Missing(f"{where} line {node.lineno}: {why}, so this reader cannot date the table")
+
+    def value(node, env):
+        if isinstance(node, ast.Constant):
+            return node.value
+        if isinstance(node, ast.Name):
+            return env.get(node.id, unknown)
+        if isinstance(node, (ast.Tuple, ast.List)):
+            items = [value(x, env) for x in node.elts]
+            return unknown if any(x is unknown for x in items) else items
+        if not isinstance(node, ast.Call):
+            return unknown
+        name = node.func.id if isinstance(node.func, ast.Name) else getattr(node.func, "attr", "")
+        if name == "ModelPrice":
+            price = _model_price(node)
+            return unknown if price is None or node.keywords else ("price", price)
+        names = {"date": ("year", "month", "day"), "LongContext": ("above_prompt_tokens", "price"),
+                 "PriceStep": ("starts", "price", "long")}.get(name)
+        if names is None or len(node.args) > len(names):
+            return unknown
+        given = {k: value(a, env) for k, a in zip(names, node.args)}
+        for k in node.keywords:
+            if k.arg not in names or k.arg in given:
+                return unknown
+            given[k.arg] = value(k.value, env)
+        if any(v is unknown for v in given.values()):
+            return unknown
+        if name == "date":
+            try:
+                return datetime.date(given["year"], given["month"], given["day"])
+            except (KeyError, TypeError, ValueError):
+                return unknown
+
+        def price_of(v):
+            return v[1] if isinstance(v, tuple) and v[0] == "price" else None
+
+        if name == "LongContext":
+            above, price = given.get("above_prompt_tokens"), price_of(given.get("price"))
+            if not isinstance(above, int) or isinstance(above, bool) or above <= 0 or price is None:
+                return unknown
+            return ("long", (above, price))
+        start, price, long = given.get("starts"), price_of(given.get("price")), given.get("long")
+        if long is not None:
+            if not (isinstance(long, tuple) and long[0] == "long"):
+                return unknown
+            long = long[1]
+        if not isinstance(start, datetime.date) or price is None:
+            return unknown
+        return Step(start, price, long)
+
+    def record(call, env):
+        attr = call.func.attr
+        if call.keywords or len(call.args) != (2 if attr == "with_schedule" else 3):
+            refuse(call, f"a `.{attr}(...)` call this reader does not know the arguments of")
+        args = [value(a, env) for a in call.args]
+        model = args[0]
+        if not isinstance(model, str):
+            refuse(call, f"a `.{attr}(...)` call whose model id does not evaluate")
+        if attr == "with_schedule":
+            got = args[1]
+            if not (isinstance(got, list) and got and all(isinstance(s, Step) for s in got)):
+                refuse(call, f"the steps of {model} do not evaluate to PriceStep(date, ModelPrice) values")
+            got = sorted(got, key=lambda s: s.start)
+            if any(a.start == b.start for a, b in zip(got, got[1:])):
+                refuse(call, f"{model} has two steps on one day")
+            steps[model] = got
+        else:
+            on, target = args[1], args[2]
+            if not (on is None or isinstance(on, datetime.date)) or not isinstance(target, str):
+                refuse(call, f"the reroute of {model} does not evaluate")
+            reroutes[model] = (on, target)
+        read.add(id(call))
+
+    def chain(expr, env):
+        """Every dated call of a method chain, innermost first."""
+        if isinstance(expr, ast.Call) and isinstance(expr.func, ast.Attribute):
+            chain(expr.func.value, env)
+            if expr.func.attr in dated:
+                record(expr, env)
+            elif expr.func.attr == "with_price" and expr.args:
+                model = value(expr.args[0], env)
+                if model in steps or model in reroutes:
+                    refuse(expr, f"{model} is set again after it was dated, which drops its dates")
+
+    def run(body, env):
+        for st in body:
+            if isinstance(st, (ast.Assign, ast.AnnAssign)) and st.value is not None:
+                chain(st.value, env)
+                targets = st.targets if isinstance(st, ast.Assign) else [st.target]
+                for t in targets:
+                    if isinstance(t, ast.Name):
+                        env[t.id] = value(st.value, env)
+            elif isinstance(st, (ast.Expr, ast.Return)) and st.value is not None:
+                chain(st.value, env)
+            elif isinstance(st, ast.For) and isinstance(st.target, ast.Name) and not st.orelse:
+                items = value(st.iter, env)
+                if isinstance(items, list):
+                    for item in items:
+                        env[st.target.id] = item
+                        run(st.body, env)
+
+    run(tree.body, {})
+    for fn in ast.walk(tree):
+        if isinstance(fn, ast.FunctionDef) and fn.name not in dated:
+            run(fn.body, {})
+    for key, call in calls.items():
+        if key not in read:
+            refuse(call, f"a `.{call.func.attr}(...)` call in a place this reader does not follow")
+    return steps, reroutes
+
+
+def verdryx_rows(pricing_py: str, where: str, day: datetime.date) -> "TableData":
     prices, fallback = verdryx_book(pricing_py, where)
     as_dict = lambda t: dict(zip(_VERDRYX_ORDER, t))  # noqa: E731
-    return TableData(
-        {m: as_dict(t) for m, t in prices.items()},
-        as_dict(fallback) if fallback else None,
-        verdryx_long(pricing_py, where),
-    )
+    rows = {m: as_dict(t) for m, t in prices.items()}
+    steps, reroutes = verdryx_dated(pricing_py, where)
+    for model in sorted(set(steps) | set(reroutes)):
+        if model not in rows:
+            raise E.Missing(f"{where} dates {model}, which has no `.with_price(...)` row")
+    for model in sorted(reroutes):
+        seen, at = {model}, model
+        while at in reroutes:
+            at = reroutes[at][1]
+            if at not in rows or at in seen or len(seen) > 4:
+                raise E.Missing(
+                    f"{where} reroutes {model} to {at}, which has no row or closes a cycle or a chain past "
+                    f"four, so the price it is billed at cannot be read"
+                )
+            seen.add(at)
+    return TableData(rows, as_dict(fallback) if fallback else None,
+                     verdryx_long(pricing_py, where), steps, reroutes).on(day)
 
 
 def go_code_only(src: str) -> str:
@@ -302,7 +537,7 @@ _GO_FIELD = {"input": "InPerM", "output": "OutPerM"}
 _GO_NUMBER = re.compile(r"^[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?$")
 
 
-def costcrew_rows(src: str, where: str) -> "TableData":
+def costcrew_rows(src: str, where: str, day: datetime.date) -> "TableData":
     """costcrew's `var prices = map[string]Price{...}`: key -> input, output.
 
     costcrew has no fallback, on purpose: an unknown model is refused rather
@@ -343,16 +578,76 @@ def costcrew_rows(src: str, where: str) -> "TableData":
 
 
 @dataclasses.dataclass
+class Step:
+    """One dated price of a row: from `start` on it is `prices`, with `long` its
+    prompt-length tier as (above_prompt_tokens, prices), or none."""
+
+    start: datetime.date
+    prices: dict
+    long: tuple | None
+
+
+@dataclasses.dataclass
 class TableData:
-    """One price table as read: base rows, the fallback (None: the table has
-    none), and the prompt-length tiers (None: the table cannot express one)."""
+    """One price table: rows, the fallback (None: the table has none), and the
+    prompt-length tiers (None: the table cannot express one).
+
+    As built by a reader the rows are the ones in effect on the day it read for,
+    `since` names the rows a dated price set, and `undated` is the table as
+    written, which `on` reads any other day from."""
 
     rows: dict
     fallback: dict | None
     long: dict | None
+    steps: dict = dataclasses.field(default_factory=dict)  # row -> [Step], in date order
+    reroutes: dict = dataclasses.field(default_factory=dict)  # row -> (day or None, row)
+    since: dict = dataclasses.field(default_factory=dict)  # row -> date
+    undated: "TableData | None" = None
+
+    def _at(self, key: str, day: datetime.date) -> tuple:
+        """(prices, tiers, the date that set them) of one row on `day`."""
+        reroute = self.reroutes.get(key)
+        if reroute and (reroute[0] is None or reroute[0] <= day):
+            row, tiers, since = self._at(reroute[1], day)
+            return row, tiers, max((d for d in (since, reroute[0]) if d), default=None)
+        row, tiers, since = self.rows[key], (self.long or {}).get(key), None
+        for step in self.steps.get(key, []):
+            if step.start <= day:
+                row, tiers, since = step.prices, [step.long] if step.long else None, step.start
+        return row, tiers, since
+
+    def on(self, day: datetime.date) -> "TableData":
+        base = self.undated or self
+        rows, since = {}, {}
+        long = None if base.long is None else dict(base.long)
+        for key in base.rows:
+            rows[key], tiers, moved = base._at(key, day)
+            if moved:
+                since[key] = moved
+            if tiers:
+                long = {} if long is None else long
+                long[key] = tiers
+            elif long is not None:
+                long.pop(key, None)
+        return TableData(rows, base.fallback, long, base.steps, base.reroutes, since, base)
+
+    def changes(self, key: str) -> set:
+        """Every day this row's price may change by the table's own dates."""
+        base = self.undated or self
+        days: set = set()
+        seen: set = set()
+        while key not in seen:
+            seen.add(key)
+            days |= {s.start for s in base.steps.get(key, [])}
+            if key not in base.reroutes:
+                break
+            on, key = base.reroutes[key]
+            if on:
+                days.add(on)
+        return days
 
 
-#: format name (as estate.json declares it) -> reader(text, where) -> TableData
+#: format name (as estate.json declares it) -> reader(text, where, day) -> TableData
 TABLE_READERS = {
     "tokenfuse-constants": tokenfuse_artifact,
     "verdryx-pricebook": verdryx_rows,
@@ -1172,10 +1467,30 @@ def _gemini_names(cell: str) -> list[tuple[str, datetime.date | None, datetime.d
     return out
 
 
+_WRITE_FOOTNOTE = re.compile(
+    r"(?<![*])([*]+)\s*Pricing for cache write effective\s+([A-Za-z]+\s+[0-9]{1,2},\s*[0-9]{4})")
+
+
+def offers_for(v: "Vendor", key: str, model: str) -> list | None:
+    """The offers a table row `key` is judged against.
+
+    Vertex AI's cache-write price is Vertex's fee: only an id that names Vertex
+    (`google/...`) is held to it, never a bare Gemini API id.
+    """
+    offers = v.models.get(model)
+    if offers and v.key == "google" and not key.startswith("google/"):
+        return [dataclasses.replace(o, prices={c: x for c, x in o.prices.items() if c != "cache_write"})
+                for o in offers]
+    return offers
+
+
 def parse_vertex(page: str, url: str = VERTEX_URL) -> Vendor:
     v = Vendor("google", "Google Vertex AI", url)
     doc = read_tables(page)
     used = 0
+    footnotes: dict[str, set] = {}
+    for marker, text in _WRITE_FOOTNOTE.findall(page):
+        footnotes.setdefault(marker, set()).add(parse_date(" ".join(text.split())))
     for t in doc.tables:
         if t.context.get("h1", "").strip().lower() != "google models":
             continue
@@ -1198,6 +1513,7 @@ def parse_vertex(page: str, url: str = VERTEX_URL) -> Vendor:
         if "region" in header:
             cols["region"] = header.index("region")
         price_cols = []  # (index, component, tier)
+        write_col = None
         for i, h in enumerate(header):
             if i in cols.values() or "price" not in h:
                 continue
@@ -1206,10 +1522,10 @@ def parse_vertex(page: str, url: str = VERTEX_URL) -> Vendor:
             # read" and "Price Cache write"; until 2026-11-23 all three were
             # read as the price, so the last one present won: the cache-write
             # column for Neon and Hydrogen (dated "***", effective 2027-01-12)
-            # and the cache-read column for Carbon and Argon. A cache write is
-            # not a component this check compares, and that column's price is
-            # dated, so it is never read as a current price.
+            # and the cache-read column for Carbon and Argon. The cache-write
+            # column is its own component, dated by the footnote its cells mark.
             if "cache write" in h:
+                write_col = i
                 continue
             over = re.search(r">\s*([0-9]+)\s*k\b", h)
             upto = re.search(r"<=\s*([0-9]+)\s*k\b", h)
@@ -1227,6 +1543,7 @@ def parse_vertex(page: str, url: str = VERTEX_URL) -> Vendor:
         names: list = []
         kind = ""
         rows_by: dict = {}
+        writes: dict = {}  # (name, start, end, endpoint) -> (price, from day or None)
         for row in t.rows():
             if row and row[0].tag == "th":
                 continue
@@ -1245,6 +1562,18 @@ def parse_vertex(page: str, url: str = VERTEX_URL) -> Vendor:
             comp = "input" if re.match(r"^input \(text", k) else ("output" if k.startswith("text output") else None)
             if comp is None:
                 continue
+            write = dollars(texts[write_col]) if write_col is not None and comp == "input" else None
+            if write is not None:
+                mark = re.search(r"[*]+", texts[write_col])
+                days = footnotes.get(mark.group(0), set()) if mark else {None}
+                if len(days) == 1 and (not mark or None not in days):
+                    for name, start, end in names:
+                        writes[(name, start, end, endpoint)] = (write, next(iter(days)))
+                else:
+                    v.problems.append(
+                        f"the cache-write price of {', '.join(n for n, _s, _e in names)} is marked "
+                        f"{mark.group(0)!r} and the page does not date that mark with exactly one day"
+                    )
             for i, what, tier in price_cols:
                 val = dollars(texts[i])
                 if val is None:
@@ -1263,6 +1592,18 @@ def parse_vertex(page: str, url: str = VERTEX_URL) -> Vendor:
                         if (n2, s2, e2, ep2) == (name, start, end, endpoint) and a2 is None]
                 if base and base[0] == prices:
                     continue
+            write = writes.get((name, start, end, endpoint)) if above is None else None
+            if write:
+                price, day = write
+                if day is not None and (start is None or start < day):
+                    # The rates as they are until the write fee begins, then with it.
+                    before = day - datetime.timedelta(days=1)
+                    v.add(gemini_id(name), name,
+                          Offer(prices, endpoint, tier, start, before if end is None else min(end, before), above))
+                    start = day
+                if end is not None and start is not None and start > end:
+                    continue
+                prices = {**prices, "cache_write": price}
             v.add(gemini_id(name), name, Offer(prices, endpoint, tier, start, end, above))
     if not v.models:
         raise E.Missing(
